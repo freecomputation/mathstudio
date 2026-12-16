@@ -1,0 +1,714 @@
+{
+  "version": 1,
+  "base": "./",
+  "units": "pixels from top left",
+  "images": {
+    "book": {
+      "master": {
+        "path": "art/book.png",
+        "bytes": 2421907,
+        "sha256": "8fb45fbfa80ba0c1bf5afaba28708db94e8d2ec9184fef14c9773a61cac6c103"
+      },
+      "web": {
+        "path": "preview/assets/book.webp",
+        "bytes": 420198,
+        "sha256": "5ce4a9ba9b561a529a233292be70cf7a80013efd7db8af5a49ea84681b5a0001"
+      },
+      "width": 1774,
+      "height": 887,
+      "alpha": false,
+      "pages": [
+        {
+          "x": 325,
+          "y": 84,
+          "width": 505,
+          "height": 683
+        },
+        {
+          "x": 945,
+          "y": 84,
+          "width": 505,
+          "height": 683
+        }
+      ]
+    },
+    "cabinet": {
+      "master": {
+        "path": "art/cabinet.png",
+        "bytes": 2476223,
+        "sha256": "1e16fc35082e3cf0c71966c4df254ceaf5ac98b65862966283c07a0dde6023dc"
+      },
+      "web": {
+        "path": "preview/assets/cabinet.webp",
+        "bytes": 422270,
+        "sha256": "038934b67191d0afc150e29239f40f337ed80a49d182cc2d36e56a32294a5161"
+      },
+      "width": 1774,
+      "height": 887,
+      "alpha": false,
+      "pedestals": [
+        {
+          "x": 408,
+          "y": 437
+        },
+        {
+          "x": 887,
+          "y": 437
+        },
+        {
+          "x": 1366,
+          "y": 437
+        },
+        {
+          "x": 408,
+          "y": 801
+        },
+        {
+          "x": 887,
+          "y": 801
+        },
+        {
+          "x": 1366,
+          "y": 801
+        }
+      ]
+    },
+    "campus": {
+      "master": {
+        "path": "art/campus.png",
+        "bytes": 2774967,
+        "sha256": "1908f9a54fc64384a9dc46a68c640767c89cb2f4fa6a57740186edbc674c069e"
+      },
+      "web": {
+        "path": "preview/assets/campus.webp",
+        "bytes": 547050,
+        "sha256": "8113a0a4a8ca8df7211c22ddd8a8a11148e41126a6b2b7535a7e459738b6a6f9"
+      },
+      "width": 1774,
+      "height": 887,
+      "alpha": false,
+      "logoArea": {
+        "x": 66,
+        "y": 89,
+        "width": 710,
+        "height": 473
+      }
+    },
+    "professor": {
+      "master": {
+        "path": "art/cast/professor.png",
+        "bytes": 1644213,
+        "sha256": "a2feae97f46542fdd5c36acf6fa7ea5b488ebbf1f849b845571993366eb924b0"
+      },
+      "web": {
+        "path": "preview/assets/cast/professor.webp",
+        "bytes": 467060,
+        "sha256": "975ed2849e0a7d2513d5a6ec9236cc4e4ff7b8fb6b3d556116e28b52aea87b56"
+      },
+      "width": 1254,
+      "height": 1254,
+      "alpha": true,
+      "frames": {
+        "teach": {
+          "x": 0,
+          "y": 0,
+          "width": 627,
+          "height": 627
+        },
+        "think": {
+          "x": 627,
+          "y": 0,
+          "width": 627,
+          "height": 627
+        },
+        "guide": {
+          "x": 0,
+          "y": 627,
+          "width": 627,
+          "height": 627
+        },
+        "win": {
+          "x": 627,
+          "y": 627,
+          "width": 627,
+          "height": 627
+        }
+      },
+      "stage": {
+        "left": -0.032,
+        "bottom": -0.062,
+        "width": 0.35,
+        "units": "fraction of 2-to-1 room"
+      }
+    },
+    "prizes": {
+      "master": {
+        "path": "art/collections/prizes.png",
+        "bytes": 2296220,
+        "sha256": "5580611c12b3e42197f54c98894309bbb80d4a00032f99b4f152df4b99e5b637"
+      },
+      "web": {
+        "path": "preview/assets/collections/prizes.webp",
+        "bytes": 448308,
+        "sha256": "9b8838e3cac32b9a85dc78aeaf680459db35df9dd9c2de8cbaa5e8bd3a1d698f"
+      },
+      "width": 1536,
+      "height": 1024,
+      "alpha": true,
+      "frames": {
+        "abacus": {
+          "x": 0,
+          "y": 0,
+          "width": 512,
+          "height": 512
+        },
+        "pie": {
+          "x": 512,
+          "y": 0,
+          "width": 512,
+          "height": 512
+        },
+        "solids": {
+          "x": 1024,
+          "y": 0,
+          "width": 512,
+          "height": 512
+        },
+        "scale": {
+          "x": 0,
+          "y": 512,
+          "width": 512,
+          "height": 512
+        },
+        "dice": {
+          "x": 512,
+          "y": 512,
+          "width": 512,
+          "height": 512
+        },
+        "telescope": {
+          "x": 1024,
+          "y": 512,
+          "width": 512,
+          "height": 512
+        }
+      }
+    },
+    "panoramas": {
+      "master": {
+        "path": "art/panoramas.png",
+        "bytes": 3723626,
+        "sha256": "bf4ea3369b734b4030fe9acc728d95d2bf242ad7e877fd6efb2d6a40e4831807"
+      },
+      "web": {
+        "path": "preview/assets/panoramas.webp",
+        "bytes": 909006,
+        "sha256": "70075df98175c1f10ad49491a3745b283c19b8f67c3886c65e4ef0c91b9106a9"
+      },
+      "width": 1024,
+      "height": 1536,
+      "alpha": false,
+      "frames": {
+        "classroom": {
+          "x": 0,
+          "y": 0,
+          "width": 1024,
+          "height": 384
+        },
+        "workshop": {
+          "x": 0,
+          "y": 384,
+          "width": 1024,
+          "height": 384
+        },
+        "arcade": {
+          "x": 0,
+          "y": 768,
+          "width": 1024,
+          "height": 384
+        },
+        "observatory": {
+          "x": 0,
+          "y": 1152,
+          "width": 1024,
+          "height": 384
+        }
+      }
+    },
+    "arcade": {
+      "master": {
+        "path": "art/rooms/arcade.png",
+        "bytes": 2485656,
+        "sha256": "ebcfeff8646a389d82d7fff5e16eb1c6d90f66cccbbcf5c92ea36e8c46e355a1"
+      },
+      "web": {
+        "path": "preview/assets/rooms/arcade.webp",
+        "bytes": 405142,
+        "sha256": "368727e5e4dedd47d99bcd7c90f9cb9a9e6e7dc1203c177087c06278efe2933e"
+      },
+      "width": 1774,
+      "height": 887,
+      "alpha": false,
+      "safeText": {
+        "x": 548,
+        "y": 202,
+        "width": 851,
+        "height": 458
+      }
+    },
+    "classroom": {
+      "master": {
+        "path": "art/rooms/classroom.png",
+        "bytes": 2480208,
+        "sha256": "24a1745ba068f4124a5441fd5ee57456e2283f514eba82a932bf9d2fc091ce10"
+      },
+      "web": {
+        "path": "preview/assets/rooms/classroom.webp",
+        "bytes": 411178,
+        "sha256": "4f6ee979968dc26afff016a09a13b32f553715ab9b9e4842eff7c23f3d4e689f"
+      },
+      "width": 1774,
+      "height": 887,
+      "alpha": false,
+      "safeText": {
+        "x": 548,
+        "y": 202,
+        "width": 851,
+        "height": 458
+      }
+    },
+    "observatory": {
+      "master": {
+        "path": "art/rooms/observatory.png",
+        "bytes": 2461250,
+        "sha256": "52f2024cb7ec3a8903a8cdc4d3db241f4ffe20e4bbee0fe20fe98a68f9193a22"
+      },
+      "web": {
+        "path": "preview/assets/rooms/observatory.webp",
+        "bytes": 403164,
+        "sha256": "e24d475ae0fdbcda63ed83b0101f6e1306a0f22509b13c3769aaaa1dafe820e5"
+      },
+      "width": 1774,
+      "height": 887,
+      "alpha": false,
+      "safeText": {
+        "x": 548,
+        "y": 202,
+        "width": 851,
+        "height": 458
+      }
+    },
+    "workshop": {
+      "master": {
+        "path": "art/rooms/workshop.png",
+        "bytes": 2588389,
+        "sha256": "75be8fa49792e5c05d50a6d837be92e7fcc59e4cf21bf5aaf3150c23df25ce9b"
+      },
+      "web": {
+        "path": "preview/assets/rooms/workshop.webp",
+        "bytes": 472296,
+        "sha256": "59c8ed64127fd41847e426071c5fdb06953b597b891b579b2a3e320cdb98455a"
+      },
+      "width": 1774,
+      "height": 887,
+      "alpha": false,
+      "safeText": {
+        "x": 548,
+        "y": 202,
+        "width": 851,
+        "height": 458
+      }
+    },
+    "wordmark": {
+      "master": {
+        "path": "art/wordmark.png",
+        "bytes": 1713100,
+        "sha256": "e90129ac074921fe2d29874ad5362418134ac5948616e1874c84a803b4dc2bf5"
+      },
+      "web": {
+        "path": "preview/assets/wordmark.webp",
+        "bytes": 273914,
+        "sha256": "5a1a512f9d7202ceac3f86de5c73ab76a0d79c15423c49b182a16c23f41c2b89"
+      },
+      "width": 1536,
+      "height": 1024,
+      "alpha": true
+    }
+  },
+  "icons": {
+    "abacus": {
+      "path": "ui/icons/abacus.svg",
+      "bytes": 7042,
+      "sha256": "8421d53ed58c0d613ad38762b3b63e7b581f48d4e9fdb1ae6390c98c2a28bd2c",
+      "size": [
+        40,
+        40
+      ]
+    },
+    "back": {
+      "path": "ui/icons/back.svg",
+      "bytes": 2657,
+      "sha256": "e262b710fc9d3b7f7ff9853fd2654c5dab6d1b29da0e4b1d2f998664c16a66c4",
+      "size": [
+        40,
+        40
+      ]
+    },
+    "book": {
+      "path": "ui/icons/book.svg",
+      "bytes": 4542,
+      "sha256": "d74fdc2368526e79e2c17726b3220bb40624359704440d5903a8c0dcbe7e7fe2",
+      "size": [
+        40,
+        40
+      ]
+    },
+    "calculator": {
+      "path": "ui/icons/calculator.svg",
+      "bytes": 4677,
+      "sha256": "c0eb509ced9fa7ac3d850a8351cb5045f84ddbe43c758505aedb41186f0dd856",
+      "size": [
+        40,
+        40
+      ]
+    },
+    "check": {
+      "path": "ui/icons/check.svg",
+      "bytes": 4421,
+      "sha256": "2da76818a8c0f4d27cac7d093f54595970efc851f972bffe5256c30f11e39716",
+      "size": [
+        40,
+        40
+      ]
+    },
+    "close": {
+      "path": "ui/icons/close.svg",
+      "bytes": 7078,
+      "sha256": "f25b7748f62c1b4a25c42b96d1a170fdc12ca0fa3805df1dc03c0ddbafd49eb8",
+      "size": [
+        40,
+        40
+      ]
+    },
+    "exit": {
+      "path": "ui/icons/exit.svg",
+      "bytes": 3027,
+      "sha256": "38b8a988dd76a6b7fe7d13acf233d87faaf5cb25aded36877d3b0565413b14d7",
+      "size": [
+        40,
+        40
+      ]
+    },
+    "graph": {
+      "path": "ui/icons/graph.svg",
+      "bytes": 3228,
+      "sha256": "3b6b1c9a7385977e80da24cca325d399049ed9770b19beff577d52966c5a850d",
+      "size": [
+        40,
+        40
+      ]
+    },
+    "help": {
+      "path": "ui/icons/help.svg",
+      "bytes": 4803,
+      "sha256": "a3275080354b91fd09ba1173620e6679a5a0c94fbf0751d5528596782e56d188",
+      "size": [
+        40,
+        40
+      ]
+    },
+    "hint": {
+      "path": "ui/icons/hint.svg",
+      "bytes": 4427,
+      "sha256": "7502b94da13c213e94ae5a6d4d4b4e6444de72c3e0e8ce36247ea441c1688a20",
+      "size": [
+        40,
+        40
+      ]
+    },
+    "home": {
+      "path": "ui/icons/home.svg",
+      "bytes": 5229,
+      "sha256": "36d826586bbf20ae208bb15cc0746e70804d87fc9d727dd50bec675f21c61a56",
+      "size": [
+        40,
+        40
+      ]
+    },
+    "info": {
+      "path": "ui/icons/info.svg",
+      "bytes": 4447,
+      "sha256": "ebc089061d8aa35697b9d12051136b6c05cd6936832e68199ce75e86549e7f97",
+      "size": [
+        40,
+        40
+      ]
+    },
+    "keyboard": {
+      "path": "ui/icons/keyboard.svg",
+      "bytes": 3116,
+      "sha256": "cd981eacb311bab07824ae37d7ff3ff2a874a7139b8c87cce4ed380a11b95c1e",
+      "size": [
+        40,
+        40
+      ]
+    },
+    "map": {
+      "path": "ui/icons/map.svg",
+      "bytes": 4957,
+      "sha256": "f85de1e21ba53d3176d147b069de7c9f25185177e9c1ed76ac17eefd6bcc26f5",
+      "size": [
+        40,
+        40
+      ]
+    },
+    "medal": {
+      "path": "ui/icons/medal.svg",
+      "bytes": 6615,
+      "sha256": "4fe706bff5df61cb9ae5f18f768409e317874be6780b3d819bb0bfd83e2a9125",
+      "size": [
+        40,
+        40
+      ]
+    },
+    "muted": {
+      "path": "ui/icons/muted.svg",
+      "bytes": 4759,
+      "sha256": "def03ed9b4378207683b28f9cd656ae821a5dbfd70392c8f035be7e77374fc00",
+      "size": [
+        40,
+        40
+      ]
+    },
+    "next": {
+      "path": "ui/icons/next.svg",
+      "bytes": 2775,
+      "sha256": "3e8cef3caa0b10b1510d4f9d6f9257e0387404017acf6bb8e8d4eb8882c935ce",
+      "size": [
+        40,
+        40
+      ]
+    },
+    "pencil": {
+      "path": "ui/icons/pencil.svg",
+      "bytes": 5542,
+      "sha256": "e6b5c1ee9b1d0bd03ffe650448ab6cba484c7118ebd2939c5d1e7d73a69ef488",
+      "size": [
+        40,
+        40
+      ]
+    },
+    "play": {
+      "path": "ui/icons/play.svg",
+      "bytes": 2984,
+      "sha256": "5ee88ca49ab48ff454e4c3600040f7bbc320243eb49d5ab3f9fe26082c58fc60",
+      "size": [
+        40,
+        40
+      ]
+    },
+    "print": {
+      "path": "ui/icons/print.svg",
+      "bytes": 2902,
+      "sha256": "32397a393008bf22d697b8e99715af4ca55f3e59ac11be7507c6d0203f35011a",
+      "size": [
+        40,
+        40
+      ]
+    },
+    "retry": {
+      "path": "ui/icons/retry.svg",
+      "bytes": 5191,
+      "sha256": "65f9ae067672aaa22e2fc48556b06bfb530ca500c03549a42a62087602c75b5a",
+      "size": [
+        40,
+        40
+      ]
+    },
+    "save": {
+      "path": "ui/icons/save.svg",
+      "bytes": 2602,
+      "sha256": "367faf804104a07af57d25b7597aa249f7a55affc0361553fb9f99cba59d0d38",
+      "size": [
+        40,
+        40
+      ]
+    },
+    "settings": {
+      "path": "ui/icons/settings.svg",
+      "bytes": 6848,
+      "sha256": "1e6a28d68bcd0d0b073ffd6b73056df3ebaaca4e6aacf5182afb450234abee3c",
+      "size": [
+        40,
+        40
+      ]
+    },
+    "shelf": {
+      "path": "ui/icons/shelf.svg",
+      "bytes": 4480,
+      "sha256": "a10699fc78833852dc9a5be0419c3ec5b03ff5d8b210bb1e1177a71fe80d3203",
+      "size": [
+        40,
+        40
+      ]
+    },
+    "sound": {
+      "path": "ui/icons/sound.svg",
+      "bytes": 3988,
+      "sha256": "4b9840460935f0235819b4fec3b67b16c7a1b8e3f6c542bbb56f00f2f8071ddd",
+      "size": [
+        40,
+        40
+      ]
+    },
+    "star": {
+      "path": "ui/icons/star.svg",
+      "bytes": 3643,
+      "sha256": "353810edc8658e14ea16f3e898a36b06c8d493a684f5abd0e19b0c0b02b7f7bf",
+      "size": [
+        40,
+        40
+      ]
+    },
+    "student": {
+      "path": "ui/icons/student.svg",
+      "bytes": 5435,
+      "sha256": "80b8393c901b96cfd80be634c5ceb7fee16513215159f17d6279e92158e4d550",
+      "size": [
+        40,
+        40
+      ]
+    },
+    "trophy": {
+      "path": "ui/icons/trophy.svg",
+      "bytes": 4778,
+      "sha256": "59cc3c1de36b3df6a4445491b58292135206f61f7102ae2770f5f2419be70516",
+      "size": [
+        40,
+        40
+      ]
+    }
+  },
+  "figures": {
+    "algebra": {
+      "path": "ui/diagrams/algebra.svg",
+      "bytes": 5849,
+      "sha256": "b08667773c7ffc090ef1b58e37e9ed908bf52574c4ac9955d5bf296c6842a90a",
+      "size": [
+        600,
+        170
+      ]
+    },
+    "arithmetic": {
+      "path": "ui/diagrams/arithmetic.svg",
+      "bytes": 5555,
+      "sha256": "4d363a78f2d0000ad3200b7c33e570693c27a752ed3a728414acfb40ccd3d7c4",
+      "size": [
+        600,
+        170
+      ]
+    },
+    "calculus": {
+      "path": "ui/diagrams/calculus.svg",
+      "bytes": 1633,
+      "sha256": "f3a2dde37cad12298d74c7b6accccf325e432933a5ea06df2cffa4d02e70b8f4",
+      "size": [
+        600,
+        170
+      ]
+    },
+    "counting": {
+      "path": "ui/diagrams/counting.svg",
+      "bytes": 4262,
+      "sha256": "99b3780141f716bd8cc87119e682adbb32d8d72303febc4dac6185c91073b2d8",
+      "size": [
+        600,
+        170
+      ]
+    },
+    "decimals": {
+      "path": "ui/diagrams/decimals.svg",
+      "bytes": 2383,
+      "sha256": "0ed240b348d53567469d3ba8ed0bdfc0e836b382fe30ffbab79d49fb439a76c0",
+      "size": [
+        600,
+        170
+      ]
+    },
+    "fractions": {
+      "path": "ui/diagrams/fractions.svg",
+      "bytes": 1440,
+      "sha256": "d97108e59c5134a048acf01e4feab37e53c30346eed09cb1c93d0741e51ae1fe",
+      "size": [
+        600,
+        170
+      ]
+    },
+    "functions": {
+      "path": "ui/diagrams/functions.svg",
+      "bytes": 1845,
+      "sha256": "ac7379b28b212b613a395a56fb586907015f9f07588f2ebe534c077454446d8c",
+      "size": [
+        600,
+        170
+      ]
+    },
+    "geometry": {
+      "path": "ui/diagrams/geometry.svg",
+      "bytes": 1067,
+      "sha256": "ac80e37e0363f95aff4d0a272a2b20c5b1f09c476054e7518517a2fa70b4e286",
+      "size": [
+        600,
+        170
+      ]
+    },
+    "integers": {
+      "path": "ui/diagrams/integers.svg",
+      "bytes": 3098,
+      "sha256": "adb6e95d41d947893a96c10d0d3a07973d1a15159b554915eade4644d89b91aa",
+      "size": [
+        600,
+        170
+      ]
+    },
+    "probability": {
+      "path": "ui/diagrams/probability.svg",
+      "bytes": 1894,
+      "sha256": "f8c3b52edc1a3e99c9d9f18f269093019bf5f429d07832e95ca67e4c22ec6908",
+      "size": [
+        600,
+        170
+      ]
+    },
+    "statistics": {
+      "path": "ui/diagrams/statistics.svg",
+      "bytes": 2155,
+      "sha256": "e97d0a4468375bcf76e825a1b9c1eabf9c5c652f1ee15f949f31cb61adde87e4",
+      "size": [
+        600,
+        170
+      ]
+    },
+    "trigonometry": {
+      "path": "ui/diagrams/trigonometry.svg",
+      "bytes": 1243,
+      "sha256": "3b27fa69a62700d89f6c98355926fb6277a6cebbae091c512a476abbab144b67",
+      "size": [
+        600,
+        170
+      ]
+    }
+  },
+  "fonts": {
+    "chalk": {
+      "path": "ui/type/chalk/Caveat_700Bold.ttf",
+      "bytes": 257316,
+      "sha256": "b42cc772f3528d9150c29d6051e2ed3fd472ad4e584c73fe1500ee628d6b1ac0"
+    },
+    "pixel": {
+      "path": "ui/type/pixel/StudioPixel.ttf",
+      "bytes": 12948,
+      "sha256": "85bfb378626d2d8b2565160454e1a7cf431b74accf633528d19b5ae9cc18789c"
+    }
+  }
+}

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111985">
+  <title>Math Studio</title>
+  <link rel="icon" href="../ui/icons/abacus.svg">
+  <link rel="stylesheet" href="studio.css">
+</head>
+<body>
+  <div id="window">
+    <header class="titlebar">
+      <button data-action="home" aria-label="Math Studio home" class="brand"><img class="icon" src="../ui/icons/abacus.svg" alt="">Math Studio</button>
+      <div class="window-buttons">
+        <button aria-label="How to play" title="How to play" data-action="help" class="raised">?</button>
+        <button aria-label="Toggle full screen" title="Full screen" id="maximize" data-action="maximize" class="raised"><i></i></button>
+        <button aria-label="Return to title" title="Return to title" data-action="close" class="raised">×</button>
+      </div>
+    </header>
+    <nav id="bar" aria-label="Menu"></nav>
+    <main id="stage" tabindex="-1"></main>
+    <footer id="tools" aria-label="Studio controls"></footer>
+    <div id="live" role="status" aria-live="polite" class="sr"></div>
+  </div>
+  <dialog id="panel" class="raised" aria-labelledby="caption">
+    <div class="titlebar"><span id="caption"></span><button class="raised" aria-label="Close dialog" data-action="dismiss">×</button></div>
+    <div id="contents"></div>
+  </dialog>
+  <script src="../ui/diagrams/diagrams.js"></script>
+  <script src="calculator.js"></script>
+  <script src="examples.js"></script>
+  <script src="studio.js"></script>
+</body>
+</html>

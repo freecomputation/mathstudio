@@ -1,0 +1,41 @@
+{
+  "note": "Proposed application messages. This sample is documentation, not a service.",
+  "lesson": {
+    "schemaVersion": 1,
+    "lessonId": "fractions.equal-parts",
+    "lessonTitle": "Fun with Fractions",
+    "room": "classroom",
+    "groupId": "parts",
+    "prizeId": "pie",
+    "introduction": "A fraction names equal parts of a whole. The bottom number counts all the parts. The top number counts the parts you choose.",
+    "workedExample": {
+      "figure": {"id": "fractions", "options": {"filled": 2, "total": 5}},
+      "explanation": "This bar has 5 equal parts. Two of them are yellow, so the fraction is 2/5."
+    },
+    "practice": {
+      "activityId": "fractions.equal-parts.q1",
+      "revision": 1,
+      "question": "Which fraction is shaded?",
+      "figure": {"id": "fractions", "options": {"filled": 3, "total": 4}},
+      "choices": [
+        {"id": "a", "label": "1/4"},
+        {"id": "b", "label": "1/2"},
+        {"id": "c", "label": "3/4"}
+      ],
+      "hint": "Count the equal parts first. Now count just the yellow ones."
+    }
+  },
+  "submission": {
+    "attemptId": "demo-attempt-0001",
+    "activityId": "fractions.equal-parts.q1",
+    "revision": 1,
+    "choiceId": "c"
+  },
+  "result": {
+    "attemptId": "demo-attempt-0001",
+    "outcome": "correct",
+    "feedback": "Three of the four parts are yellow. That gives 3/4.",
+    "completedActivityIds": ["fractions.equal-parts.q1"],
+    "newPrizeIds": []
+  }
+}
