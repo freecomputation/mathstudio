@@ -1,4 +1,4 @@
-/* One local score per scene. Audio starts only after a gesture.
+/* One local score per scene. Try the title music at startup and retry on input.
    Consumers supply a cue name, never a DOM node or an answer key. */
 (function(root){
   'use strict';
@@ -18,8 +18,8 @@
   }catch{persistent=false}
   const Ctx=root.AudioContext||root.webkitAudioContext;
   let ctx,music,fx,master,playing=null,loading='',generation=0,scene='campus';
-  let failed=!Ctx,paused=false,narration=false,brief=0,watchdog=0;
-  let locked=true,loss=false;
+  let failed=!Ctx,paused=!!document.hidden,narration=false,brief=0,watchdog=0;
+  let locked=true;
   const files=root.StudioAudioMap,encoded=root.StudioAudioClips;
   const prepared=!!encoded||location.protocol==='https:'||location.protocol==='http:';
   let samples=null,pending=false;
@@ -66,9 +66,16 @@
     if(narration)watchdog=setTimeout(()=>speaking(false),60000);
     volume();
   }
-  function enable(){
-    if(failed||document.hidden||paused)return;
+  function ready(){
+    if(ctx?.state!=='running'||paused||document.hidden||prefs.muted)return;
     locked=false;
+    if(prefs.effects)preload();
+    select();
+  }
+  function enable(gesture=false){
+    if(failed||document.hidden||paused)return;
+    // The first click's cue can be scheduled while resume() is still pending.
+    if(gesture)locked=false;
     if(prefs.muted||!(prefs.music||prefs.effects))return;
     try{
       if(!ctx){
@@ -83,11 +90,18 @@
           master.connect(limiter).connect(ctx.destination);
         }else master.connect(ctx.destination);
         music.gain.value=prefs.music*.008;fx.gain.value=prefs.effects*.008;
-        volume();preload();
+        ctx.addEventListener('statechange',ready);
+        volume();
       }
-      if(ctx.state==='suspended'||ctx.state==='interrupted')ctx.resume().catch(()=>{});
-      setTimeout(select,0);
-    }catch{failed=true}
+      if(ctx.state==='suspended'||ctx.state==='interrupted'){
+        // A browser may leave the initial promise pending until a user gesture.
+        // Always retry synchronously inside that gesture on the same context.
+        ctx.resume().then(ready,()=>{});
+      }else ready();
+    }catch{
+      // Some browsers restrict construction itself until the first gesture.
+      if(gesture)failed=true;
+    }
   }
   function buffer(pcm){
     const b=ctx.createBuffer(2,pcm.left.length,pcm.rate);
@@ -121,7 +135,7 @@
     generation++;loading='';leave(.072);
   }
   function select(){
-    if(!ctx||failed||locked||paused||document.hidden||prefs.muted||!prefs.music)return;
+    if(ctx?.state!=='running'||failed||locked||paused||document.hidden||prefs.muted||!prefs.music)return;
     if(loading===scene)return;
     if(playing?.id===scene){if(loading){generation++;loading=''}return}
     const token=++generation,id=scene;
@@ -204,7 +218,7 @@
     if(typeof values.muted==='boolean')prefs.muted=values.muted;
     for(const name of ['music','effects'])if(valid(values[name]))prefs[name]=values[name];
     try{localStorage.setItem(key,JSON.stringify(prefs));persistent=true}catch{persistent=false}
-    if(!locked)enable();
+    enable();
     if(ctx){
       if(!prefs.music||prefs.muted)stopScore();
       if(!prefs.effects||prefs.muted)for(const v of live)cut(v);
@@ -216,21 +230,23 @@
   function visibility(hidden){
     if(paused===hidden)return;
     paused=hidden;
-    if(!ctx)return;
     if(hidden){
+      if(!ctx)return;
       for(const v of live)cut(v);
       if(loading){generation++;loading=''}
-      volume();loss=ctx.state==='running';
+      volume();
       ctx.suspend().catch(()=>{});
     }else{
-      if(loss&&!prefs.muted)ctx.resume().catch(()=>{});
-      volume();select();
+      volume();enable();
     }
   }
   document.addEventListener('visibilitychange',()=>visibility(document.hidden));
   window.addEventListener('pagehide',()=>visibility(true));
   window.addEventListener('pageshow',()=>{if(paused)visibility(document.hidden)});
-  document.addEventListener('click',enable,true);
-  document.addEventListener('keydown',e=>{if(!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.repeat)enable()},true);
+  const unlock=()=>enable(true);
+  document.addEventListener('click',unlock,true);
+  document.addEventListener('pointerup',unlock,true);
+  document.addEventListener('keydown',e=>{if(!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.repeat)unlock()},true);
   root.MathStudioAudio=Object.freeze({room,cue,set,status,speaking});
+  enable();
 })(globalThis);

@@ -45,7 +45,7 @@ Call the matching cue once from the action handler shared by pointer and keyboar
 | Guided example | split, mark, unmark, erase, confirm |
 | Mixer | test |
 
-The controller waits for a click or key before creating a Web Audio context. It crossfades rooms, remembers the playhead for this visit, pauses in the background and stores preferences under `mathstudio.audio.1`. The previous preview mute flag migrates on first use. Storage failure leaves session controls usable. Master mute silences music and game effects. Read-aloud remains available on explicit request.
+Music and effects default to on at 36% and 60%. The controller tries to start the theme on load. If the browser suspends audio, a pointer release, click or keypress retries playback on the same context. A hidden page waits until it is visible. It crossfades rooms, remembers the playhead for this visit, pauses in the background and stores preferences under `mathstudio.app.1:mix` in the app and `mathstudio.audio.1` in the preview. The previous preview mute flag migrates on first use. Storage failure leaves session controls usable. Master mute silences music and game effects. Read-aloud remains available on explicit request.
 
 ## Source and export
 
@@ -68,7 +68,7 @@ Build the playable React edition separately with `npm run build` and `node tools
 
 ## Playback checks
 
-1. Load the game silently. Open Sound, test one effect, set Music to zero and change rooms. Confirm clicks still play. Set Effects to zero and bring Music back up.
+1. Test a fresh launch with autoplay permitted and again with it blocked. Check for one theme after pressing Start. Open Sound, test one effect, set Music to zero and change rooms. Confirm clicks still play. Set Effects to zero and bring Music back up.
 2. Use the keyboard to try an incorrect answer, a hint and a successful retry. Earn a trophy and replay the pair. Check the trophy fanfare happens only once.
 3. Switch rooms rapidly and return. Verify the last selected track wins. Hide the tab and return. Check for a single score.
 4. Use Listen. Check the score lowers, then returns on speech completion, cancellation and navigation. With speech unavailable, confirm the written description appears.

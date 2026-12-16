@@ -4,7 +4,7 @@
 
 Open the project containing `package.json` with the package name `mathstudio-app`. Inspect the working tree and preserve local changes, including untracked app files. The game runs at the root route. Use [LOCAL-GAME.md](LOCAL-GAME.md) for start commands and save locations.
 
-1. Run `npm run dev` and use the same browser profile and address as the learner used before. The production build runs with `npm start`.
+1. For offline play on a Mac, use `./Play-Math-Studio.command`. For server-backed play, run `npm run dev` and use the same browser profile and address as the learner used before. The production build runs with `npm start`.
 2. Choose **Sound → Jukebox**. Play a track, set the two levels, then close the window. Check that the current room’s theme returns.
 3. Choose **Lessons → Fun with Fractions**. Split the whole into five equal pieces, mark the first and last, and check the bar. Select an incorrect answer in practice, request a hint, enlarge the diagram and retry.
 4. Open the review, choose **Try another problem** and reload. Resume the same variation. Check **Tools → Report card** for the new credit. Complete the main Tenths problem to earn the Cherry Pie once.
@@ -35,7 +35,7 @@ The server grades attempts submitted with a revision and unique attempt ID. Reta
 
 ## Sound and accessibility
 
-Start audio on the learner’s first gesture. Use `setRoom` when the location changes and `playCue` for actions. Leave the theme running within a room. Keep the tab pause, mixer preferences, reduced-motion styling, speech ducking and written fallback intact. Cue a correct response or a newly earned trophy once per confirmed answer. A network failure should prompt a save retry.
+Keep music and effects enabled by default. Try the title theme on load and retry on the first gesture when autoplay is blocked. Respect saved mute and volume preferences. Use `setRoom` when the location changes and `playCue` for actions. Leave the theme running within a room. Keep the tab pause, mixer preferences, reduced-motion styling, speech ducking and written fallback intact. Cue a correct response or a newly earned trophy once per confirmed answer. A network failure should prompt a save retry.
 
 Keep the seven room MP3s and effects bank under [studio/preview/audio](studio/preview/audio/). When editing the score or instruments, follow the [audio guide](studio/docs/AUDIO.md) to render the bank and test it. Preserve the import order in the entry point. Check the browser build, the Node server’s MP3 response and the standalone file after asset changes. Retain the [Caveat license](studio/ui/type/chalk/OFL.txt).
 

@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "concurrently -k -n server,web \"node server/index.ts\" \"vite\"",
+    "dev": "concurrently -k -n server,web \"node server/index.ts\" \"vite --open\"",
+    "play:mac": "npm run build && node tools/offline.cjs Math-Studio-Local.html && open -a Safari Math-Studio-Local.html",
     "build": "tsc -b && vite build",
     "start": "node server/index.ts",
     "test": "vitest run",
