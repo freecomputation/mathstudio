@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Math Studio • Making fifths</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#004332;color:#fff9df;font:bold clamp(16px,4vw,24px)/1.25 Georgia,serif;text-align:center;display:grid;min-height:100svh;place-items:center}
+main{width:min(94vw,660px);padding:12px 0}
+h1{font:inherit;color:#ffe12e;letter-spacing:.12em;font-size:.8em;margin:0}
+p{margin:.6em 0}
+#bar{display:flex;border:3px solid ivory;box-shadow:4px 4px #002021;height:clamp(60px,14vw,96px);margin:1em auto;background:#246153}
+button{cursor:pointer;color:#101334;background:#c6c5cc;border:4px outset #eee;font:bold 16px monospace;min-height:44px;padding:6px 10px}
+button:active{border-style:inset}
+button:focus-visible{outline:3px dotted white;outline-offset:4px;z-index:1}
+#bar button{flex:1;background:transparent;color:ivory;border:0;border-right:3px solid ivory;padding:0;font-size:24px}
+#bar button:last-child{border:0}
+#bar button[aria-pressed=true]{color:#101334;background:repeating-linear-gradient(135deg,#ffe12e 0 9px,#ffcb26 9px 12px)}
+#reading{display:flex;align-items:center;justify-content:center;gap:18px;min-height:3.7em}
+#numbers{font:bold 1.4em monospace;color:#ffe12e}
+#numbers span{display:block;border-bottom:3px solid ivory}
+small{text-align:left;line-height:2}
+nav{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:1em}
+[hidden]{display:none!important}
+</style>
+<main>
+<h1>FUN WITH FRACTIONS</h1>
+<p id="prompt">This bar is one whole.</p>
+<div id="bar" role="group" aria-label="One whole"></div>
+<div id="reading" role="status">How can we share it equally among five friends?</div>
+<nav><button id="next">Make 5 equal parts</button><button id="reset" hidden>Reset</button></nav>
+</main>
+<script>
+const get=id=>document.getElementById(id);
+const bar=get('bar'), reading=get('reading'), next=get('next'), reset=get('reset');
+function update(){
+  const count=bar.querySelectorAll('[aria-pressed=true]').length;
+  get('prompt').textContent=count===2?'Two fifths! You chose 2 of 5 equal parts.':
+    count>2?'Unmark some parts to make two fifths.':'Mark any two parts of the bar.';
+  reading.innerHTML='<div id="numbers"><span>'+count+'</span>5</div><small>Numerator · '+count+' marked<br>Denominator · 5 equal parts</small>';
+  bar.setAttribute('aria-label',count+' of 5 equal parts marked');
+  next.hidden=count!==2;
+}
+next.onclick=()=>{
+  if(bar.childElementCount){
+    document.dispatchEvent(new CustomEvent('mathstudio:guided',{detail:{lessonId:'fractions.equal-parts',filled:2,total:5}}));
+    get('prompt').textContent='You made two fifths. Try the next picture.';
+    reading.innerHTML='<a style="color:#ffe12e" href="./index.html#fractions">Open the practice question →</a>';
+    next.hidden=true;
+    reading.firstChild.focus();
+    return;
+  }
+  for(let i=1;i<=5;i++){
+    const part=document.createElement('button');
+    part.setAttribute('aria-label','Part '+i+' of 5');
+    part.setAttribute('aria-pressed','false');
+    part.onclick=()=>{
+      const on=part.getAttribute('aria-pressed')==='false';
+      part.setAttribute('aria-pressed',String(on));
+      part.textContent=on?'✓':'';
+      update();
+    };
+    bar.append(part);
+  }
+  next.textContent='Check my bar';
+  reset.hidden=false;
+  update();
+  bar.firstChild.focus();
+};
+reset.onclick=()=>location.reload();
+</script></html>
