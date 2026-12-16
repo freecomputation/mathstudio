@@ -1,5 +1,22 @@
 # Math Studio • Antigravity handoff
 
+## First implementation task
+
+Build the first saved lesson in the existing application. Keep the reference preview runnable. Begin by opening [the interactive fifths board](studio/preview/fifths.html) from the checkout. Split the whole, mark any two pieces, check the bar and follow the practice link. The standalone board demonstrates the transition into the existing preview. In the application, make that sequence accessible directly from Lessons → Fractions.
+
+| State | What the learner sees | What to persist |
+| --- | --- | --- |
+| Introduce | One whole and a question about five friends | Lesson ID and revision |
+| Explore | Five equal buttons with tick marks and live fraction | Selected positions, including nonadjacent marks |
+| Practice | A fresh four-part bar and three answers | Activity ID, revision and last confirmed attempt |
+| Review | Explanation, replay and decimals link | Completed activity IDs and earned prize IDs |
+
+Port the board into a scoped component. Keep its global CSS and page reload out of the application. Reset only the example. On phones allow the controls to wrap. Use the classroom background and teaching pose around the component on wide screens. Keep each target at least 44 CSS pixels wide and high.
+
+The reference dispatches `mathstudio:guided` on its own document when the learner checks two marked pieces. Its detail is `{lessonId: "fractions.equal-parts", filled: 2, total: 5}`. In the application, advance once to practice and focus the question heading. Treat this event as navigation only. Award credit on checked independent responses. Ignore duplicate transitions and remove listeners on unmount.
+
+**Regression test.** Exercise all 32 subsets of five pieces. Exactly ten subsets enable checking. Include the first and last pieces together. Marking a third must hide the check action, and removing it must restore the action. Verify keyboard activation, reset and return from practice.
+
 ## Start here
 
 You own the application and learning logic. Use the Math Studio art in this repository to build a playable mathematics course. The visual reference is a cartoon classroom in a 1990s educational CD-ROM, with an expressive professor, a real lesson on the board, and chunky desktop controls. Keep the learning experience inside that world.
@@ -40,7 +57,7 @@ The preview runs without a backend. It uses a small local progress record, gener
 5. **Save and resume.** Track the activity ID, revision, attempts, completion and most recent place. Restore the position after reload. Replaying an answer must not grant a second trophy. A failed save should leave the learner’s answer visible and offer a retry. Show progress as saved only after persistence succeeds.
 6. **Add a companion activity.** Show six tenths as 0.6. Unlock the cherry pie when both fraction and decimal goals are met. Make its cabinet entry explain how it was earned. Allow review from the cabinet.
 
-The introduction, guided manipulation and service exchange are proposed application work. The preview demonstrates the independent question and its presentation.
+The guided board and the independent question are separate preview pages. Integrating them into the course and implementing the service exchange are application work.
 
 ## Connect data to the art
 
