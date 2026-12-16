@@ -15,31 +15,20 @@
   let saved = {};
   try { saved=JSON.parse(localStorage.getItem(key)) || {}; } catch {}
   let current = items.findIndex(a=>a.id===saved.last);
-  let scene='campus', muted=saved.muted===true, sound;
+  const audio=window.MathStudioAudio;
+  let scene='campus',activeSpeech=null;
   const complete=new Set(items.filter(l=>Array.isArray(saved.finished)&&saved.finished.includes(l.id)).map(l=>l.id));
   const earned = i => complete.has(items[i*2].id)&&complete.has(items[i*2+1].id);
   const total = () => prizes.filter((_,i)=>earned(i)).length;
   let storeWorks=true;
   function save(){
-    try{localStorage.setItem(key,JSON.stringify({last:items[current]?.id,finished:[...complete],muted}));}
+    try{localStorage.setItem(key,JSON.stringify({last:items[current]?.id,finished:[...complete]}));}
     catch{storeWorks=false;}
   }
-  function play(notes=[620],length=.08){
-    if(muted)return;
-    try{
-      const Ctx=window.AudioContext||window.webkitAudioContext;
-      sound ||= new Ctx();
-      if(sound.state==='suspended')sound.resume().catch(()=>{});
-      notes.forEach((n,i)=>{
-        const o=sound.createOscillator(),g=sound.createGain(),t=sound.currentTime+i*length*.78;
-        o.type='triangle';o.frequency.value=n;
-        g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.085,t+.009);
-        g.gain.exponentialRampToValueAtTime(.0001,t+length);
-        o.connect(g).connect(sound.destination);o.start(t);o.stop(t+length+.02);
-      });
-    }catch{}
+  function quiet(){
+    activeSpeech=null;audio.speaking(false);
+    try{window.speechSynthesis?.cancel()}catch{}
   }
-  function quiet(){try{window.speechSynthesis?.cancel();}catch{}}
   function describe(){
     const item=items[current];
     return item.question+' '+diagrams.describe(item.id)+' Choices. '+item.choices.join(', ')+'.';
@@ -52,17 +41,75 @@
     try{
       const speech=new SpeechSynthesisUtterance(line.replace(/−/g,' minus ').replace(/(\d+)\/(\d+)/g,'$1 over $2').replace(/²/g,' squared '));
       speech.lang='en-US';speech.rate=.92;
-      speech.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))fallback()};
-      speechSynthesis.speak(speech);
-    }catch{fallback()}
+      activeSpeech=speech;
+      const end=()=>{
+        if(activeSpeech!==speech)return false;
+        activeSpeech=null;audio.speaking(false);return true;
+      };
+      speech.onstart=()=>{if(activeSpeech===speech)audio.speaking(true)};
+      speech.onend=end;
+      speech.onerror=e=>{if(end()&&!['canceled','interrupted'].includes(e.error))fallback()};
+      audio.speaking(true);speechSynthesis.speak(speech);
+    }catch{quiet();fallback()}
   }
   function notify(text){$('#live').textContent=text;}
+  function mixer(){
+    quiet();
+    const state=audio.status();
+    const strip=(name,label)=>'<label class="strip"><span>'+label+'</span><input type="range" min="0" max="100" step="1" id="mix-'+name+'" value="'+state[name]+'"><output>'+state[name]+'%</output></label>';
+    modal('Sound mixer',
+      '<div class="track-name">'+icon('sound')+'<div><small>Room theme</small>'+state.track+'</div></div>'+
+      strip('music','Music')+strip('effects','Effects')+
+      '<div class="mix-state" role="status"></div>'+
+      row(button('mute-mix','Mute','raised')+button('test-cue','Test','raised')+button('dismiss','Done','raised')),
+      'mixer');
+    refreshMixer();
+  }
+  function refreshMixer(){
+    const s=audio.status();
+    refreshSound();
+    for(const name of ['music','effects']){
+      const slider=$('#mix-'+name);
+      slider.value=s[name];slider.nextElementSibling.textContent=s[name]+'%';
+    }
+    $('#panel [data-action="mute-mix"]').textContent=!s.music&&!s.effects?'Restore':s.muted?'Unmute':'Mute';
+    $('#panel [data-action="test-cue"]').disabled=!s.effects||s.muted||!s.available;
+    $('.mix-state').textContent=(!s.available?'Audio is unavailable in this browser.':
+      s.muted?'Music and effects are muted.':!s.music&&!s.effects?'Both levels are at zero.':
+      !s.music?'Music is off.':!s.effects?'Effects are off.':'Set either level to zero to turn it off.')+
+      (s.persistent?'':' Changes last for this visit.');
+  }
+  function refreshSound(){
+    if(scene!=='campus')return;
+    const state=audio.status();
+    const muted=state.muted||!(state.music||state.effects);
+    const b=$('#tools [data-action=toggle]');
+    b.innerHTML=icon(muted?'muted':'sound')+(muted?'Sound off':'Sound on');
+    b.title=muted?'Unmute music and effects':'Mute music and effects';
+  }
+  function toggle(){
+    const before=audio.status();
+    const s=audio.set(!before.music&&!before.effects?
+      {muted:false,music:36,effects:60}:{muted:!before.muted});
+    quiet();refreshSound();
+    if(!s.muted)audio.cue('confirm');
+    notify(s.muted?'Music and effects muted':'Music and effects unmuted');
+  }
+  panel.addEventListener('input',e=>{
+    if(!e.target.matches('.strip input'))return;
+    const name=e.target.id.slice(4),v=Number(e.target.value);
+    audio.set({[name]:v});refreshMixer();
+  });
+  panel.addEventListener('change',e=>{if(e.target.id==='mix-effects')audio.cue('test')});
+  panel.addEventListener('cancel',()=>audio.cue('close'));
   function menus(){
+    const state=audio.status();
+    const muted=state.muted||!(state.music||state.effects);
     return {
       File:[['home','home','Title screen'],['book','book','Lesson book'],['cabinet','trophy','Trophy case'],['reset','retry','Reset progress']],
       Lessons:[['book','book','All lessons'],['lesson-0','abacus','Counting'],['lesson-2','pencil','Fractions'],['lesson-4','graph','Geometry'],['lesson-7','calculator','Algebra'],['lesson-8','play','Probability'],['lesson-10','star','Functions']],
       Tools:[['calc','calculator','Calculator'],...(scene==='lesson'?[['hint','hint','Show hint'],['zoom','graph','Enlarge figure']]:[]),['cabinet','trophy','Trophy case']],
-      Sound:[['toggle',muted?'muted':'sound',muted?'Effects on':'Effects off'],...(scene==='lesson'?[['listen','book','Read aloud']]:[])],
+      Sound:[['mixer','sound','Sound mixer…'],['toggle',muted?'muted':'sound',muted?'Unmute':'Mute all'],...(scene==='lesson'?[['listen','book','Read aloud']]:[])],
       Help:[['help','help','How to play'],['about','info','About Math Studio']]
     };
   }
@@ -88,9 +135,10 @@
   }
   const row=html=>'<div class="row">'+html+'</div>';
   function help(){
-    modal('How to play',icon('book')+'<p>Choose a lesson in the book. Pick an answer with the mouse, tap it, or press 1, 2 or 3. Try as many times as you like.</p><p>Tap the picture to enlarge it. Use Hint for a clue, Listen to hear the question, or the arrow keys to move between lessons.</p><p>Finish a pair of lessons to earn a trophy. Choose a trophy to see its pair.</p>'+row(button('book','Lessons','raised')+button('dismiss','OK','raised')));
+    modal('How to play',icon('book')+'<p>Choose a lesson in the book. Pick an answer with the mouse, tap it, or press 1, 2 or 3. Try as many times as you like.</p><p>Tap the picture to enlarge it. Use Hint for a clue, Listen to hear the question, or the arrow keys to move between lessons.</p><p>Finish a pair of lessons to earn a trophy. Choose a trophy to see its pair.</p><p>Use Sound → Sound mixer to adjust music and effects. Listen reads the question on request.</p>'+row(button('book','Lessons','raised')+button('dismiss','OK','raised')));
   }
   function renderCampus(){
+    const muted=audio.status().muted;
     stage.innerHTML='<img class="wordmark" src="assets/wordmark.webp" alt="Math Studio"><div id="entry">'+tool('resume','play',current<0?'Start':'Continue','chunk')+'</div>';
     footer.innerHTML=tool('book','book','Lessons','wide')+tool('cabinet','trophy','Trophies','wide')+
       readout(complete.size?complete.size+' of 12 solved':'Welcome!')+tool('toggle',muted?'muted':'sound',muted?'Sound off':'Sound on','wide')+tool('help','help','Help','wide');
@@ -128,6 +176,8 @@
     if(scene==='lesson'&&current<0){current=0;save()}
     stage.dataset.scene=scene;delete stage.dataset.room;
     ({campus:renderCampus,book:renderBook,cabinet:renderCabinet,lesson:renderLesson})[scene]();
+    audio.room(scene==='lesson'?items[current].room:scene);
+    if(scene==='campus')refreshSound();
     stage.focus({preventScroll:true});
     if(window.scrollY>0)window.scrollTo(0,0);
     emit('view',{scene,lesson:scene==='lesson'?items[current].id:null});
@@ -146,47 +196,58 @@
     $('.prof').className='prof '+(ok?'win':'think');
     if(ok){
       complete.add(a.id);save();
-      play([523,659,784],.15);
+      audio.cue(!old&&earned(id)?'trophy':'correct');
       feedback('success',a.why,'check');
       if(!old&&earned(id)){
         modal('Trophy earned!',prize(id)+'<p><strong>'+prizes[id]+'</strong> • '+a.why+'</p>'+row(button('cabinet','Trophies','raised')+button('dismiss','Keep going','raised')));
         emit('prize',{index:id,name:prizes[id]});
       }
     }else{
-      play([392,330],.14);feedback('encourage','Try again. '+a.hint,'retry');
+      audio.cue('retry');feedback('encourage','Try again. '+a.hint,'retry');
     }
     emit('response',{lesson:a.id,choice:i,correct:ok});
   }
   function finish(){
     const remaining=items.findIndex(l=>!complete.has(l.id));
     if(remaining===-1){
-      play([523,659,784,1047],.22);
+      audio.cue('finish');
       modal('All twelve solved!',icon('medal')+'<p>Every lesson is complete. All six trophies are yours!</p>'+row(button('cabinet','Trophies','raised')+button('book','Lessons','raised')));
     }else{
+      audio.cue('book');
       modal('End of the book',icon('book')+'<p>You solved '+complete.size+' of 12. Next up is '+items[remaining].title+'.</p>'+row(button('lesson-'+remaining,'Continue','raised')+button('book','Lessons','raised')));
     }
   }
   async function route(action){
     if(!action)return;
     if(action.startsWith('answer-'))return answer(Number(action.split('-')[1]));
-    if(!['toggle','listen'].includes(action))play();
-    if(action.startsWith('lesson-'))return show('lesson',Number(action.split('-')[1]));
-    if(action.startsWith('award-'))return award(Number(action.split('-')[1]));
+    if(action.startsWith('lesson-')){
+      show('lesson',Number(action.split('-')[1]));return audio.cue('lesson');
+    }
+    if(action.startsWith('award-')){
+      const i=Number(action.split('-')[1]);audio.cue(earned(i)?'award':'locked');return award(i);
+    }
+    const cues={dismiss:'close',close:'close',help:'help',about:'help',calc:'calculator',
+      zoom:'zoom',hint:'hint',maximize:'flip',reset:'tap',clear:'erase',mixer:'flip'};
+    if(cues[action])audio.cue(cues[action]);
     switch(action){
       case 'dismiss':return panel.close();
-      case 'resume':return show('lesson');
-      case 'previous':return current===0?show('book'):show('lesson',current-1);
-      case 'next':return current===items.length-1?finish():show('lesson',current+1);
-      case 'home':return show('campus');
+      case 'resume':show('lesson');return audio.cue('start');
+      case 'previous':
+        if(current===0){show('book');return audio.cue('book')}
+        show('lesson',current-1);return audio.cue('previous');
+      case 'next':
+        if(current===items.length-1)return finish();
+        show('lesson',current+1);return audio.cue('next');
+      case 'home':show('campus');return audio.cue('home');
       case 'close':return scene==='campus'?modal('Math Studio','<p>You can close this tab whenever you like. '+(storeWorks?'This preview uses local progress on this device.':'Progress is available only during this visit.')+'</p>'+row(button('dismiss','OK','raised'))):show('campus');
-      case 'book':case 'cabinet':return show(action);
+      case 'book':case 'cabinet':show(action);return audio.cue(action);
       case 'help':return help();
       case 'about':return modal('About Math Studio',icon('abacus')+'<p>Math Studio • Art preview</p><p>Explore twelve sample activities in four rooms. Progress stays on this device. The Listen button uses your browser’s speech service.</p><p>Studio Pixel and Caveat Bold. Caveat is distributed under the SIL Open Font License.</p>'+row(button('dismiss','OK','raised')));
       case 'listen':return listen();
-      case 'toggle':
-        muted=!muted;quiet();save();if(!muted)play([523,784]);
-        if(scene==='campus')renderCampus();
-        notify(muted?'Sound effects off':'Sound effects on');return;
+      case 'toggle':return toggle();
+      case 'mixer':return mixer();
+      case 'mute-mix':toggle();return refreshMixer();
+      case 'test-cue':return audio.cue('test');
       case 'calc':modal('Calculator','','calculator');return window.studioCalculator($('#contents'));
       case 'zoom':return modal(items[current].title,diagrams.draw(items[current].id)+'<p>'+diagrams.describe(items[current].id)+'</p>','zoom');
       case 'hint':$('.prof').className='prof guide';feedback('',items[current].hint,'hint');emit('hint',{lesson:items[current].id});return;
@@ -200,10 +261,10 @@
   if(!document.fullscreenEnabled)$('#maximize').remove();
   document.addEventListener('click',e=>{
     const target=e.target.closest('button');
-    if(target?.dataset.menu){play();return openMenu(target)}
+    if(target?.dataset.menu){audio.cue('menu');return openMenu(target)}
     if(e.target===panel){
       const b=panel.getBoundingClientRect();
-      if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)panel.close();
+      if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom){audio.cue('close');panel.close()}
     }
     if(!target?.closest('.dropdown'))fold();
     if(target?.dataset.action){fold();route(target.dataset.action)}
@@ -211,14 +272,14 @@
   document.addEventListener('keydown',e=>{
     if(panel.open||e.ctrlKey||e.altKey||e.metaKey)return;
     if($('.dropdown')){
-      if(e.key==='Escape')fold(true);
+      if(e.key==='Escape'){audio.cue('close');fold(true)}
       if(['ArrowUp','ArrowDown'].includes(e.key)){
         const entries=[...document.querySelectorAll('.dropdown button')];e.preventDefault();
         entries[(entries.indexOf(document.activeElement)+(e.key==='ArrowUp'?-1:1)+entries.length)%entries.length].focus();
       }return;
     }
     if(e.key==='Escape'&&scene!=='campus')return route(scene==='lesson'?'book':'home');
-    if(scene!=='lesson')return;
+    if(scene!=='lesson'||e.repeat)return;
     if(['1','2','3'].includes(e.key))return answer(+e.key-1);
     if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();route(e.key==='ArrowLeft'?'previous':'next');}
     if(e.key.toLowerCase()==='h')route('hint');

@@ -2,7 +2,7 @@
 
 <img src="studio/preview/assets/wordmark.webp" width="310" alt="Math Studio">
 
-Explore mathematics in a pixel-art school inspired by 1990s educational software. The first art build is a working browser preview. It includes twelve sample activities, four classrooms and six collectible trophies.
+Explore mathematics in a pixel-art school inspired by 1990s educational software. The browser preview includes twelve sample activities, four classrooms, six collectible trophies and an original score. Open **Sound → Sound mixer** to adjust music and effects.
 
 **Play locally.** Download or clone this repository and open [studio/preview/index.html](studio/preview/index.html) in a browser. No package installation is needed for the preview. Choose **Lessons → Fractions** to see the original concept in action.
 
@@ -10,6 +10,7 @@ Explore mathematics in a pixel-art school inspired by 1990s educational software
 
 | Explore | Contents |
 | --- | --- |
+| [Chalk & Chimes](studio/docs/AUDIO.md) | Seven room themes, 31 sound effects, mixer and editable score |
 | [Studio guide](studio/README.md) | Run the preview, rebuild the standalone version and run browser tests |
 | [Art direction](studio/docs/ART.md) | Layout, typography, professor expressions, mobile scenes and collection items |
 | [Asset manifest](studio/manifest.json) | Paths, image sizes, atlas frames and file checksums |

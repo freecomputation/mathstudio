@@ -21,6 +21,11 @@ def build():
     html = html.replace('../ui/icons/abacus.svg',icons['abacus'])
     def embed_script(match):
         text = (PREVIEW/match[1]).read_text()
+        if match[1] == 'audio-map.js':
+            music={f.stem:base64.b64encode(f.read_bytes()).decode('ascii')
+                   for f in sorted((PREVIEW/'audio').glob('*.mp3'))}
+            assert len(music)==8, 'Rebuild audio with node studio/tools/render_audio.cjs'
+            text+='\nglobalThis.StudioAudioClips = '+json.dumps(music)+';'
         if match[1] == 'studio.js':
             text = text.replace("../ui/icons/'+name+'.svg", "'+embeddedIcons[name]+'")
             text = text.replace('../ui/icons/check.svg',icons['check'])

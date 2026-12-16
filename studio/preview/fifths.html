@@ -27,11 +27,24 @@ nav{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:1em}
 <p id="prompt">This bar is one whole.</p>
 <div id="bar" role="group" aria-label="One whole"></div>
 <div id="reading" role="status">How can we share it equally among five friends?</div>
-<nav><button id="next">Make 5 equal parts</button><button id="reset" hidden>Reset</button></nav>
+<nav><button id="next">Make 5 equal parts</button><button id="reset" hidden>Reset</button><button id="sound">Mute</button></nav>
 </main>
+  <script src="score.js"></script>
+  <script src="instruments.js"></script>
+  <script src="effects.js"></script>
+  <script src="audio-map.js"></script>
+  <script src="audio.js"></script>
 <script>
 const get=id=>document.getElementById(id);
 const bar=get('bar'), reading=get('reading'), next=get('next'), reset=get('reset');
+const audio=window.MathStudioAudio;
+audio.room('classroom');
+function soundLabel(){get('sound').textContent=audio.status().muted?'Unmute':'Mute'}
+get('sound').onclick=()=>{
+  audio.set({muted:!audio.status().muted});
+  soundLabel();audio.cue('confirm');
+};
+soundLabel();
 function update(){
   const count=bar.querySelectorAll('[aria-pressed=true]').length;
   get('prompt').textContent=count===2?'Two fifths! You chose 2 of 5 equal parts.':
@@ -42,6 +55,7 @@ function update(){
 }
 next.onclick=()=>{
   if(bar.childElementCount){
+    audio.cue('correct');
     document.dispatchEvent(new CustomEvent('mathstudio:guided',{detail:{lessonId:'fractions.equal-parts',filled:2,total:5}}));
     get('prompt').textContent='You made two fifths. Try the next picture.';
     reading.innerHTML='<a style="color:#ffe12e" href="./index.html#fractions">Open the practice question →</a>';
@@ -49,6 +63,7 @@ next.onclick=()=>{
     reading.firstChild.focus();
     return;
   }
+  audio.cue('split');
   for(let i=1;i<=5;i++){
     const part=document.createElement('button');
     part.setAttribute('aria-label','Part '+i+' of 5');
@@ -56,6 +71,7 @@ next.onclick=()=>{
     part.onclick=()=>{
       const on=part.getAttribute('aria-pressed')==='false';
       part.setAttribute('aria-pressed',String(on));
+      audio.cue(on?'mark':'unmark',i-1);
       part.textContent=on?'✓':'';
       update();
     };
@@ -66,5 +82,11 @@ next.onclick=()=>{
   update();
   bar.firstChild.focus();
 };
-reset.onclick=()=>location.reload();
+reset.onclick=()=>{
+  audio.cue('erase');
+  bar.replaceChildren();bar.setAttribute('aria-label','One whole');
+  get('prompt').textContent='This bar is one whole.';
+  reading.textContent='How can we share it equally among five friends?';
+  next.textContent='Make 5 equal parts';next.hidden=false;reset.hidden=true;next.focus();
+};
 </script></html>

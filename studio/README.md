@@ -8,7 +8,7 @@ Open [preview/index.html](preview/index.html) directly. All visible assets load 
 
 Choose Start or use the book to jump to a topic. Choose the picture to enlarge it. Answers use keys 1, 2 and 3. H requests a hint. Left and right move between lessons. Escape dismisses a dialog or returns to the book. A star on a trophy label marks an earned award. Open a trophy to see its requirements.
 
-The sound toggle controls effects. Listen is an explicit request for browser speech, which can depend on installed voices and connectivity. A written description is available through the figure. When browser storage is unavailable, the preview still works during the session. Its reset command only clears preview progress.
+Open **Sound → Sound mixer** to adjust the seven room themes and 31 effects separately. The title-screen speaker mutes both. Audio begins after an interaction. See [Chalk & Chimes](docs/AUDIO.md) for the cue list, audio source, playback checks and soundtrack export. Listen is an explicit request for browser speech, which can depend on installed voices and connectivity. A written description is available through the figure. When browser storage is unavailable, the preview still works during the session. Its reset command only clears preview progress.
 
 ## Files and build
 

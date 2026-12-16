@@ -84,6 +84,16 @@ The sample JSON shows three separate messages. Serve the `lesson` object for dis
 
 The reference preview groups adjacent items in pairs and uses fixed menu positions. For a growing catalog, move order, prerequisites and trophy requirements to explicit IDs. Bind menu entries and the book to the same catalog. Keep lesson identity independent of array index and translated title. Use a separate application save namespace from the demo key `mathstudio.art-preview.1`.
 
+## Preserve the soundtrack and effects
+
+Read [Chalk & Chimes](studio/docs/AUDIO.md) before wiring the production lesson states. Reuse the existing audio controller, its script dependencies and the eight MP3 files in [the audio folder](studio/preview/audio/). Keep the Sound mixer available in every room. Start audio in response to the learner and keep the controls usable if browser audio or storage is unavailable.
+
+- Call `MathStudioAudio.room(lesson.room)` when entering a lesson. Use `campus`, `book` and `cabinet` for their other screens. Avoid a second player or a restart inside the same classroom.
+- In the guided bar, use `split`, `mark` with the zero-based part position, `unmark` and `erase`. Use `correct` when the learner checks two fifths. Award no trophy for the demonstration.
+- Play `retry` for a checked incorrect response. For a checked success choose exactly one of `correct` or `trophy` according to the new prize IDs. Reserve `finish` for the completion screen.
+- Send speech start, end, error and cancellation to `MathStudioAudio.speaking(boolean)`. Preserve written alternatives. Keep music, effects and mute preferences separate from lesson saves.
+- Run `node studio/tools/test_audio.cjs` and the playback checks in the audio guide. Verify the standalone build after moving any scripts or assets.
+
 ## Exercise the preview from code
 
 ```js

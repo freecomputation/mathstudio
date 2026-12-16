@@ -139,6 +139,9 @@ window.studioCalculator = function studioCalculator(container) {
   function use(key) {
     press(key);
     display();
+    const digit=/^[0-9.]$/.test(key);
+    const cue=error?'retry':digit?'digit':key==='='?'equals':['Backspace','C'].includes(key)?'clear':'operator';
+    window.MathStudioAudio?.cue(cue, digit ? (Number(key)||0)%2 : 0);
   }
   root.addEventListener('click', event => {
     const key = event.target.closest('button')?.dataset.key;

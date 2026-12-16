@@ -176,3 +176,17 @@ dialog .titlebar button{width:30px;height:28px;text-shadow:none}
   #tools button[data-action=listen]{flex:1.08}
   #tools button,#tools button.wide,#tools button.calc-tool{font-size:12px}
 }
+
+/* Sound mixer */
+#panel.mixer{width:min(94vw,448px)}
+.mixer #contents{gap:12px;padding:13px}
+.track-name{align-self:stretch;background:linear-gradient(#070839,#171d82);border:3px inset var(--face);color:var(--gold);display:flex;gap:14px;align-items:center;padding:12px 14px;font-size:clamp(20px,4vw,26px)}
+.track-name small{display:block;color:white;margin-bottom:5px;font-size:17px}
+.track-name .icon{width:42px;height:42px}
+.strip{display:grid;grid-template-columns:3.6em minmax(0,1fr) 2.3em;align-items:center;width:100%;font-size:21px;gap:8px}
+.strip input{width:100%;margin:0;min-height:38px;cursor:pointer;accent-color:var(--blue)}
+.strip output{font-variant-numeric:tabular-nums;text-align:right}
+.strip input:focus-visible{outline:2px dotted var(--blue)}
+.mix-state{font:500 14px/1.4 system-ui,sans-serif;text-align:center}
+#panel.mixer .row{width:100%;gap:7px}
+#panel.mixer button.raised{flex:1;min-width:0;font-size:clamp(18px,4vw,22px);padding:.5em .22em;min-height:44px}
