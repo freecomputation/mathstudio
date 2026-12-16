@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.venv/
+.data/
+test-results/
+playwright-report/
+Math-Studio.html
+Math-Studio-Local.html
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+.DS_Store

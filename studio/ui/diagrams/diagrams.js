@@ -223,5 +223,5 @@
   }
   const api = Object.freeze({ names: Object.freeze(Object.keys(makers)), describe, draw });
   if (typeof module === 'object' && module.exports) module.exports = api;
-  else global.MathStudioDiagrams = api;
+  global.MathStudioDiagrams = api;
 })(typeof globalThis === 'object' ? globalThis : this);

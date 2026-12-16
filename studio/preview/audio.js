@@ -2,7 +2,9 @@
    Consumers supply a cue name, never a DOM node or an answer key. */
 (function(root){
   'use strict';
-  const key='mathstudio.audio.1', tracks=root.StudioScore.tracks;
+  const app=!!document.getElementById('root');
+  const folder=app?'/studio/preview/audio/':'audio/';
+  const key=app?'mathstudio.app.1:mix':'mathstudio.audio.1', tracks=root.StudioScore.tracks;
   const defaults={music:36,effects:60,muted:false};
   let prefs={...defaults}, persistent=true;
   const valid=n=>Number.isFinite(n)&&n>=0&&n<=100;
@@ -11,7 +13,8 @@
     if(saved){
       for(const name of ['music','effects'])if(valid(saved[name]))prefs[name]=saved[name];
       prefs.muted=saved.muted===true;
-    }else prefs.muted=JSON.parse(localStorage.getItem('mathstudio.art-preview.1'))?.muted===true;
+    }else prefs.muted=app?localStorage.getItem('mathstudio.app.1:muted')==='true':
+      JSON.parse(localStorage.getItem('mathstudio.art-preview.1'))?.muted===true;
   }catch{persistent=false}
   const Ctx=root.AudioContext||root.webkitAudioContext;
   let ctx,music,fx,master,playing=null,loading='',generation=0,scene='campus';
@@ -28,7 +31,7 @@
       for(let n=0;n<raw.length;n++)data[n]=raw.charCodeAt(n);
       bytes=data.buffer;
     }else{
-      const res=await fetch('audio/'+id+'.mp3');
+      const res=await fetch(folder+id+'.mp3');
       if(!res.ok)throw Error('Missing '+id);
       bytes=await res.arrayBuffer();
     }

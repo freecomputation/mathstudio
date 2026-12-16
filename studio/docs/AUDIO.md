@@ -2,7 +2,7 @@
 
 Math Studio has seven original stereo themes and 31 sound cues. The score uses a small ensemble of tuned wood, glass, keys, plucked strings, winds, bass and brushed percussion. The same instruments play short answers to the learner’s actions.
 
-Open **Sound → Sound mixer** to see the current theme. Music and effects have separate sliders. Set either to zero for silence on that channel. **Mute** retains the levels. **Test** plays a sample effect. If you turn both channels down to zero, **Restore** returns to 36% music and 60% effects. **Listen** is independent and always requires a deliberate request.
+In the React game choose **Sound → Jukebox**. In the art preview choose **Sound → Sound mixer**. Music and effects have separate sliders. Set either to zero for silence on that channel. **Mute** retains the levels. **Test** plays a sample effect. If you turn both channels down to zero, **Restore** returns to 36% music and 60% effects. **Listen** is independent and always requires a deliberate request.
 
 ## Room score
 
@@ -54,7 +54,7 @@ The controller waits for a click or key before creating a Web Audio context. It 
 - [effects.js](../preview/effects.js) defines the individual effects and fanfares.
 - [audio-map.js](../preview/audio-map.js) stores 32 kHz sample offsets. The music MP3s each have a quarter second of audio before and after the loop. Respect the offsets to keep encoder padding outside the music. The effects file is a bank of separate sounds with additional minor-key variants.
 
-From the repository root, use Node 18 or newer, FFmpeg with libmp3lame, and Python 3.10 or newer. No npm packages are required.
+For the score and reference preview, use Node 18 or newer, FFmpeg with libmp3lame, and Python 3.10 or newer. No npm packages are required.
 
 ```sh
 node studio/tools/render_audio.cjs
@@ -64,7 +64,7 @@ python3 studio/tools/standalone.py Math-Studio.html
 
 For seven individual listening tracks with short endings and 31 stereo WAV effects, run `node studio/tools/render_audio.cjs /tmp/Math-Studio-Audio`. This also regenerates the game bank. Keep the listening tracks outside the game asset folder.
 
-The standalone build embeds all eight MP3s. The HTTP preview requests the effects bank and the current track. If decoding fails or the multi-file preview is opened directly from disk, the engine renders the same score locally. That first render can take several seconds on slower devices. Use the standalone build or serve the folder over HTTP for quicker music startup.
+Build the playable React edition separately with `npm run build` and `node tools/offline.cjs Math-Studio-Local.html`. Both standalone editions embed all eight MP3s. The HTTP preview requests the effects bank and the current track. If decoding fails or the multi-file preview is opened directly from disk, the engine renders the same score locally. That first render can take several seconds on slower devices. Use the standalone build or serve the folder over HTTP for quicker music startup.
 
 ## Playback checks
 
