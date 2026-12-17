@@ -141,7 +141,7 @@ img {
   box-shadow: inset var(--size) var(--size) #eceaf0, inset calc(-1 * var(--size)) calc(-1 * var(--size)) #85848e;
 }
 
-.raised:active,
+button.raised:active,
 #tools button:active,
 .raised.on {
   border-color: #302d43 white white #302d43;
@@ -257,8 +257,10 @@ img {
   min-height: 44px;
 }
 
+/* Dialogs share the raised border. Filtering a dialog would move its fixed
+   glove into the dialog's coordinate system and clip it while hovering. */
 #tools button:hover,
-.raised:hover {
+button.raised:hover {
   filter: brightness(1.08);
 }
 

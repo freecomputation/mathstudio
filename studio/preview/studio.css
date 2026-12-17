@@ -16,7 +16,7 @@ img{-webkit-user-drag:none;user-select:none}
 .brand,.window-buttons,.titlebar button{display:flex;align-items:center;justify-content:center;gap:.7cqw;text-shadow:inherit}
 .titlebar .icon{width:3.25cqw;height:3.25cqw}
 .raised,#tools button{color:var(--ink);background:linear-gradient(135deg,#d7d7dc 0%,#c3c3ce 85%);border:var(--size) solid;border-color:white #33313f #33313f white;box-shadow:inset var(--size) var(--size) #eceaf0,inset calc(-1 * var(--size)) calc(-1 * var(--size)) #85848e}
-.raised:active,#tools button:active,.raised.on{border-color:#302d43 white white #302d43;box-shadow:inset var(--size) var(--size) #6a6980;background:#b1b0be}
+button.raised:active,#tools button:active,.raised.on{border-color:#302d43 white white #302d43;box-shadow:inset var(--size) var(--size) #6a6980;background:#b1b0be}
 .window-buttons{gap:.32cqw}
 .window-buttons button{width:2.7cqw;height:2.62cqw;text-shadow:none;font-size:2.3cqw;line-height:1}
 #maximize i{width:64%;height:65%;border:.17cqw solid #161629;border-top-width:.42cqw}
@@ -35,7 +35,8 @@ img{-webkit-user-drag:none;user-select:none}
 #stage[data-scene=cabinet]{background-image:url(assets/cabinet.webp)}
 #tools{background:var(--face);border-top:var(--size) solid #fefefe;display:flex;align-items:stretch;justify-content:center;gap:.6cqw;padding:.8cqw;height:9.88cqw;font-size:2.1cqw;box-shadow:inset 0 -.2cqw #777789}
 #tools button{display:flex;align-items:center;justify-content:center;flex:1;flex-direction:column;text-align:center;gap:.12cqw;font-size:1.81cqw;min-width:0}
-#tools button:hover,.raised:hover{filter:brightness(1.08)}
+/* Keep the dialog unfiltered so the fixed glove stays relative to the viewport. */
+#tools button:hover,button.raised:hover{filter:brightness(1.08)}
 #tools button.wide{flex:1.48;flex-direction:row;gap:.5cqw;font-size:2.46cqw}
 #tools button.calc-tool{flex:1.23}
 #tools .icon{width:4.75cqw;height:4.75cqw}
