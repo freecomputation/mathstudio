@@ -1,21 +1,58 @@
-// Regenerate the transparent 44 px native cursor frames with Node 24+.
-// Keep the tip at (4, 4) while the palm travels up and left.
-const { writeFileSync, mkdirSync } = require('node:fs');
+// Compile the approved, unmodified RGB master into native cursor textures.
+// Run with Node 24+. No drawing commands or replacement artwork.
+const { readFileSync, writeFileSync, mkdirSync } = require('node:fs');
 const { join } = require('node:path');
-const { crc32, deflateSync } = require('node:zlib');
-const dir = join(__dirname, '../ui/cursors');
-mkdirSync(dir, { recursive: true });
+const { crc32, deflateSync, inflateSync } = require('node:zlib');
+const { createHash } = require('node:crypto');
 
+const dir = join(__dirname, '../ui/cursors');
+const master = readFileSync(join(__dirname, '../reference/Approved-Glove.png'));
+const approved = '5a15b60fb67243e2fd4f5c710334f8d78aa36ce8f0ac9b262a812db8919e73f4';
+if (createHash('sha256').update(master).digest('hex') !== approved)
+  throw Error('Unexpected glove master. Check studio/reference/Approved-Glove.png.');
+
+// This specific PNG has 8-bit, non-interlaced RGB samples.
+const width = master.readUInt32BE(16), height = master.readUInt32BE(20);
+function pixels() {
+  const parts = [];
+  for (let i = 8; i < master.length;) {
+    const n = master.readUInt32BE(i);
+    if (master.toString('ascii', i+4, i+8) === 'IDAT') parts.push(master.subarray(i+8,i+8+n));
+    i += n + 12;
+  }
+  const rows = inflateSync(Buffer.concat(parts));
+  const stride = 3 * width;
+  const rgb = Buffer.alloc(stride * height);
+  for (let y = 0, i = 0, pos = 0; y < height; y++) {
+    const filter = rows[pos++];
+    for (let x = 0; x < stride; x++, i++) {
+      const a = x >= 3 ? rgb[i-3] : 0;
+      const b = y ? rgb[i-stride] : 0;
+      const c = x >= 3 && y ? rgb[i-stride-3] : 0;
+      let predict = 0;
+      if (filter === 1) predict = a;
+      if (filter === 2) predict = b;
+      if (filter === 3) predict = (a+b) >> 1;
+      if (filter === 4) {
+        const da = Math.abs(b-c), db = Math.abs(a-c), dc = Math.abs(a+b-2*c);
+        predict = da <= db && da <= dc ? a : db <= dc ? b : c;
+      }
+      rgb[i] = predict + rows[pos++];
+    }
+  }
+  return rgb;
+}
+const rgb = pixels();
 function uint(n) {
-  const n32 = Buffer.alloc(4);
-  n32.writeUInt32BE(n);
-  return n32;
+  const bytes = Buffer.alloc(4);
+  bytes.writeUInt32BE(n);
+  return bytes;
 }
 function chunk(name, bytes) {
-  const payload = Buffer.concat([Buffer.from(name), bytes]);
-  return Buffer.concat([uint(bytes.length), payload, uint(crc32(payload))]);
+  const data = Buffer.concat([Buffer.from(name), bytes]);
+  return Buffer.concat([uint(bytes.length), data, uint(crc32(data))]);
 }
-function png(rgba) {
+function png(size, rgba) {
   return Buffer.concat([
     Buffer.from('89504e470d0a1a0a','hex'),
     chunk('IHDR', Buffer.concat([uint(size), uint(size), Buffer.from([8,6,0,0,0])])),
@@ -24,93 +61,48 @@ function png(rgba) {
   ]);
 }
 
-const ink = '#101334', white = '#ffffff';
-const colors = { '#': ink, w: white, s: '#bfc8ff', v: '#727ce1',
-  b: '#1936e5', y: '#ffe12e', g: '#ed9f04' };
-const size = 44;
-const palm = [
-  '                 wwww',
-  '               wwwwwwww',
-  '              wwwwwwwwww    www',
-  '             swwwwwwwwww#swwwwwww',
-  '            w#swwwwwwwww#swwwwwwww',
-  '           www#swwwwwwwww#swwwwwwww',
-  '          wwww#sswwwwwwww#swwwwwwww',
-  '          wwwww#swwwwwwww#swwwwwwwww',
-  '         swwwww#sswwwwwwv#wwwwwwwwww',
-  '         sswwwwvvwwwwwwwwwwwwwwwwwwww',
-  '         ssswwwwwwwwwwwwwwwwwwwwwwwww',
-  '          sswwwwwwwwwwwwwwwwwwwwwwwww',
-  '     wwww sswwwwwwwwwwwwwwwwwwwwwwwws',
-  '   wwwwwwwvswwwwwwwwwwwwwwwvvwwwwwwws',
-  '  wwwwwwwww#wwwwwwwwwwwwwvvwwwwwwwwss',
-  ' wwwwwwwwwwwwwwwwwwwwwwwvwwwwwwwwwsss',
-  ' wwwwwwwwwwwwwwwwwwwwwwwwwwwvvwwwwsss',
-  ' swwwwwwwwwwwwwwwwwwwwwwwwvvwwwwwssss',
-  '  sswwwwwwwwwwwwwwwwwwwwwvwwwwwsssss',
-  '   sssssswwwwwwwwwwwwwwwwwwwwssssss',
-  '     ssssssswwwwwwwwwwwwwwwssssss',
-  '         ssssswwwwwwwwwwwssssss',
-  '           ssssswwwwwwssssssss',
-  '             sssssssssssssss',
-  '               ssssssssss',
-];
-const cuff = [
-  '                 #####',
-  '               ##wwwww',
-  '             ##wwwwwwww',
-  '           ##wwwwwwwwwb',
-  '          ##wwwwwwwwbbb',
-  '        ##wwwwwwwwbbbww',
-  '      ##wwwwwwwbbbbwwws',
-  ' #####wwwwwwwbbbbwwwss',
-  'wwwwwwwwwwbbbbbwwwsss',
-  'wwwwwwbbbbbbwwwwss',
-  'bbbbbbbbbwwwwwsss',
-  'wwwwwwwwwwwssss',
-  ' sssssssssss',
-  '   ssssss',
-];
-const pin = ['  g  ', ' gyg ', 'gyyyg', ' gyg ', '  g  '];
-
-function sprite(shift, impact) {
-  // Each PNG row starts with the zero filter byte.
-  const stride = 1 + size * 4;
-  const rgba = Buffer.alloc(stride * size);
-  function dot(x,y,color) {
-    if (x < 0 || x >= size || y < 0 || y >= size) throw Error('Clipped frame');
-    rgba.writeUInt32BE(parseInt(color.slice(1)+'ff',16), y*stride + 1 + x*4);
-  }
-  const art = Array.from({length: size}, () => []);
-  const stamp = (rows, x, y) => rows.forEach((row, j) => {
-    for (let i = 0; i < row.length; ++i) {
-      if (colors[row[i]]) art[y + j][x + i] = colors[row[i]];
+// Rig the index finger along its diagonal axis. The tip stays planted,
+// the middle joint rises and the palm and cuff move together as one piece.
+// At rest the mapping is the identity, including every step of the outline.
+function texture(size, travel, bend) {
+  // A 1280-square surface fits the whole 1254-square source plus recoil.
+  // Sum covered samples before division to keep the navy edges free of green.
+  const step = 1280 / size;
+  const sums = new Uint32Array(size * size * 4);
+  for (let y = 0; y < 1280; y++) {
+    for (let x = 0; x < 1280; x++) {
+      const joint = Math.max(0, Math.min(1, (x+y-375) / 460));
+      const along = travel * joint;
+      const across = bend * Math.sin(Math.PI * joint);
+      const u = Math.round(x + along - across), v = Math.round(y + along + across);
+      if (u < 0 || v < 0 || u >= width || v >= height) continue;
+      const src = 3 * (v*width + u);
+      const r = rgb[src], g = rgb[src+1], b = rgb[src+2];
+      if (g > r + 18 && g > b + 2) continue;  // transparent chalkboard key
+      const dest = 4 * (Math.floor(y/step)*size + Math.floor(x/step));
+      sums[dest] += r;
+      sums[dest+1] += g;
+      sums[dest+2] += b;
+      sums[dest+3]++;
     }
-  });
-  // Pose the two segments of the pointing finger around its fixed tip.
-  stamp(['  wwww',' wwwwww','wwwwwwww','swwwwwwww','sswwwwwwww'], 3, 3);
-  const bent = Math.max(0, -shift);
-  for (let y = 8; y <= 21 + shift; y++) {
-    const curl = Math.round(bent * Math.max(0, 1 - Math.abs(y - 11) / 4));
-    const start = y - 5 + curl;
-    const length = 11 - (y === 8 ? 1 : 0);
-    stamp(['sss' + 'w'.repeat(length - 3)], start, y);
   }
-  stamp(palm, 3 + shift, 10 + shift);
-  stamp(cuff, 17 + shift, 28 + shift);
-  stamp(pin, 26 + shift, 34 + shift);
-
-  // Step the outer ink border by a single pixel, even on diagonals.
-  art.forEach((row, y) => row.forEach((_, x) => {
-    for (let i = x-1; i <= x+1; i++)
-      for (let j = y-1; j <= y+1; j++) dot(i,j,ink);
-  }));
-  if (impact) stamp(['   y    y','   g   y',' y','  g'], 0, 0);
-  art.forEach((row, y) => row.forEach((color, x) => dot(x,y,color)));
-  return png(rgba);
+  const stride = 1 + size * 4;
+  const out = Buffer.alloc(size * stride);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const i = (y*size+x)*4, hits = sums[i+3];
+      if (!hits) continue;
+      const at = y*stride + 1 + x*4;
+      for (let ch=0;ch<3;ch++) out[at+ch] = Math.round(sums[i+ch]/hits);
+      out[at+3] = Math.round(255*hits/(step*step));
+    }
+  }
+  return png(size, out);
 }
 
-const poses = {idle: [0, false], press: [-2, true], down: [-3, false], rebound: [1, false]};
-for (const [name, args] of Object.entries(poses)) {
-  writeFileSync(join(dir,'glove-'+name+'.png'), sprite(...args));
+mkdirSync(dir, {recursive: true});
+const poses = {idle: [0,0], press: [50,31], down: [64,42], rebound: [-16,-7]};
+for (const [name,args] of Object.entries(poses)) {
+  writeFileSync(join(dir, 'glove-'+name+'.png'), texture(64, ...args));
+  writeFileSync(join(dir, 'glove-'+name+'@2x.png'), texture(128, ...args));
 }

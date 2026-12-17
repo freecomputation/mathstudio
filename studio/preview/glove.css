@@ -1,8 +1,26 @@
-/* The hotspot is the same fingertip pixel in every drawing. */
-:root[data-glove="idle"]    { --glove: url('../ui/cursors/glove-idle.png') 4 4; }
-:root[data-glove="press"]   { --glove: url('../ui/cursors/glove-press.png') 4 4; }
-:root[data-glove="down"]    { --glove: url('../ui/cursors/glove-down.png') 4 4; }
-:root[data-glove="rebound"] { --glove: url('../ui/cursors/glove-rebound.png') 4 4; }
+/* Use the same fingertip in logical pixels at both display densities. */
+:root[data-glove="idle"] {
+  --hand: url('../ui/cursors/glove-idle.png');
+  --retina: url('../ui/cursors/glove-idle@2x.png');
+}
+:root[data-glove="press"] {
+  --hand: url('../ui/cursors/glove-press.png');
+  --retina: url('../ui/cursors/glove-press@2x.png');
+}
+:root[data-glove="down"] {
+  --hand: url('../ui/cursors/glove-down.png');
+  --retina: url('../ui/cursors/glove-down@2x.png');
+}
+:root[data-glove="rebound"] {
+  --hand: url('../ui/cursors/glove-rebound.png');
+  --retina: url('../ui/cursors/glove-rebound@2x.png');
+}
+:root[data-glove] { --glove: var(--hand) 5 5; }
+@supports (cursor: image-set("cursor.png" 1x) 5 5, auto) {
+  @media (min-resolution: 1.5dppx) {
+    :root[data-glove] { --glove: image-set(var(--hand) 1x, var(--retina) 2x) 5 5; }
+  }
+}
 :root[data-glove], :root[data-glove] body, :root[data-glove] dialog,
 :root[data-glove] dialog::backdrop, :root[data-glove] .figure {
   cursor: var(--glove), auto !important;

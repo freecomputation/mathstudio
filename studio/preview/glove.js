@@ -1,5 +1,4 @@
-/* Math Studio's native mouse cursor. Each cell is one pixel. The fingertip
-   stays at (4,4) as the knuckle flexes and the palm follows through. */
+/* Math Studio's native mouse cursor. The fingertip stays at (5,5) as the knuckle flexes and the palm follows through. */
 (function () {
   'use strict';
   const root = document.documentElement;

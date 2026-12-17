@@ -48,7 +48,7 @@ Open **Sound → Jukebox** to preview themes or change the levels. Choose **Test
 
 ### Glove cursor
 
-Click with the left mouse button to tap the white glove. The finger bends while you hold the button and springs back when you let go. The tip stays on the same pixel. Adjust the tap with **Sound → Jukebox → Effects**. The system’s Reduce Motion setting keeps the glove still. Touch and keyboard controls work as before.
+Click with the left mouse button to tap the [white glove](studio/reference/Approved-Glove.png). The finger bends while you hold the button and springs back when you let go. The tip stays on the same pixel. Adjust the tap with **Sound → Jukebox → Effects**. The system’s Reduce Motion setting keeps the glove still. Touch and keyboard controls work as before.
 
 ## Quick fixes
 
