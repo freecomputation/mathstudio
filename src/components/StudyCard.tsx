@@ -1,9 +1,10 @@
 import type { CatalogEntry, LearnerProgress } from '../../shared/types.ts';
 import { iconUrl } from '../lib/manifest.ts';
 
-export function StudyCard({ lessons, progress, onSelect }: {
+export function StudyCard({ lessons, progress, fairStars, onSelect }: {
   lessons: CatalogEntry[];
   progress: LearnerProgress;
+  fairStars: number;
   onSelect: (lessonId: string) => void;
 }) {
   const solved = new Set(progress.completedActivityIds);
@@ -18,7 +19,7 @@ export function StudyCard({ lessons, progress, onSelect }: {
         <img alt="" className="icon" src={iconUrl('medal')}/>
         <div>
           <strong>{rows.reduce((n, r)=>n+r.count,0)} of {lessons.length*7} problems solved</strong>
-          <small>{rows.filter(r=>r.done).length} lessons · {progress.earnedPrizeIds.length} trophies</small>
+          <small>{rows.filter(r=>r.done).length} lessons · {progress.earnedPrizeIds.length} trophies · {fairStars}/36 fair stars</small>
         </div>
       </div>
       <div className="record-list">

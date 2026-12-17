@@ -23,6 +23,14 @@ The app includes twelve lessons, seven problems per lesson, four teaching rooms,
 | Progress | [StudyCard.tsx](src/components/StudyCard.tsx) | Count each solved activity once. Keep trophy rules tied to the main pair. |
 | Offline | [Builder](tools/offline.cjs), [local transport](tools/backend.cjs) | Package the same curriculum and API handler. The HTML includes the grader and stores separate browser progress. Keep it for offline use. |
 
+## Puzzle Fair
+
+The [fair scene](src/fair/FairScene.tsx) uses the existing fairground, professor, prize atlas and arcade score. The title screen and File menu enter the fair. Use [the fair controller](src/fair/useFair.ts) to switch booths, check answers and route sound effects. Preserve the 12 stable puzzle slots in each booth. IDs 0–11 belong to Target Toss, 12–23 to Pie Shop and 24–35 to Mirror Magic.
+
+Each [board](src/fair/types.ts) replays its own moves. A number records a tile or operation in Target Toss, a slice denominator in Pie Shop or a toggled cell in Mirror Magic. Undo removes one entry. Check validates and grades the complete history. [Fair progress](src/fair/progress.ts) stores drafts and verified wins in the browser under `mathstudio.fair.1:<profileId>` in both launch modes. The lesson service is unchanged. Keep the lesson bookmark intact when entering the fair. Only clear both records after a confirmed reset succeeds.
+
+For a smoke test, open Pie Shop puzzle 1. Take one quarter, reload, choose Puzzle Fair and Resume, add another quarter and select Check. Replay for the same star count. Verify that Cancel in the reset dialog leaves both saves intact. Use a test profile to verify a complete reset. Check the Daily Triple after a local date change. An already solved puzzle must be played again to count on a new day. Test that the ribbon case awards a ribbon at 12 distinct stars per booth.
+
 ## Extending the course
 
 Use the existing book order and room assignments. Teach with a worked example before asking an independent question. Derive each practice diagram using the [diagram library](studio/ui/diagrams/README.md). Check that the figure description, answer and explanation all refer to the same numbers. Keep the professor clear of the answers. Use the teaching, thinking, guiding and celebrating poses for distinct states.

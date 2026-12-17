@@ -75,7 +75,7 @@ export function preloadStudioImage(url: string): void {
 }
 
 export function preloadForState(params: {
-  scene: 'campus' | 'book' | 'cabinet' | 'lesson';
+  scene: 'campus' | 'book' | 'cabinet' | 'lesson' | 'fair';
   room?: RoomId;
   nextRoom?: RoomId;
 }): void {
@@ -85,6 +85,10 @@ export function preloadForState(params: {
     preloadStudioImage(imageWebUrl('wordmark'));
     // Preload only the likely next destination (book)
     preloadStudioImage(imageWebUrl('book'));
+    return;
+  }
+  if (scene === 'fair') {
+    for (const key of ['arcade','professor','prizes'] as const) preloadStudioImage(imageWebUrl(key));
     return;
   }
   if (scene === 'book') {

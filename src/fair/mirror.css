@@ -1,0 +1,149 @@
+/* Two matched light boxes. Keep the letters above and row numbers beside the lenses. */
+.mm-board {
+  --mm-side: min(42cqw, 83cqh);
+  --mm-px: clamp(1px, .32cqw, 3px);
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: var(--mm-side) min(12cqw, 24cqh) var(--mm-side);
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font: clamp(15px, min(3.8cqw, 8cqh), 32px)/1.1 Studio, monospace;
+  text-shadow: 0 2px #030926;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.mm-pattern {color: #ffe472}
+.mm-player {color: #a2fffb}
+
+.mm-frame {
+  display: grid;
+  grid-template-columns: 9% 1fr;
+  grid-template-rows: 9% 1fr;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0 1.9% 1.9% 0;
+  margin-top: min(1.6cqh, 1cqw);
+  background: linear-gradient(#325292, #172957 66%, #304476);
+  border: calc(2 * var(--mm-px)) solid;
+  border-color: #ffe593 #ab592f #753029 #ffb637;
+  box-shadow: 0 0 0 var(--mm-px) #100b2a, 0 calc(2 * var(--mm-px)) 0 var(--mm-px) #0a1826;
+  font-size: min(2.65cqw, 5.4cqh);
+  line-height: 1;
+  color: #ffefb1;
+}
+
+.mm-across, .mm-down {
+  display: grid;
+  place-items: center;
+}
+
+.mm-across {grid-column: 2; grid-template-columns: repeat(var(--mm-size), 1fr)}
+.mm-down {grid-row: 2; grid-template-rows: repeat(var(--mm-size), 1fr)}
+
+.mm-grid {
+  grid-area: 2 / 2;
+  display: grid;
+  grid-template: repeat(var(--mm-size), 1fr) / repeat(var(--mm-size), 1fr);
+  box-shadow: 0 0 0 var(--mm-px) #0b0c2b;
+}
+
+.mm-tile {
+  display: block;
+  position: relative;
+  min-width: 0;
+  border: var(--mm-px) solid #0a0c2a;
+  background: linear-gradient(#152046, #243965);
+  box-shadow: inset 0 calc(-1 * var(--mm-px)) #5166a4, inset 0 var(--mm-px) #070c2f;
+}
+
+.mm-player .mm-tile:enabled:hover {
+  background: #345786;
+  box-shadow: inset 0 0 0 2px #80fff4;
+}
+
+.mm-tile[data-lit='true'] {
+  --mm-light: #ffdf54;
+  --mm-shade: #f58123;
+  --mm-glow: #ffb82565;
+}
+
+.mm-player .mm-tile[data-lit='true'] {
+  --mm-light: #7dffff;
+  --mm-shade: #0796df;
+  --mm-glow: #30edd763;
+}
+
+.mm-tile[data-lit='true']::before {
+  content: '';
+  position: absolute;
+  inset: 4%;
+  background: linear-gradient(var(--mm-light) 0% 25%,var(--mm-shade) 100%);
+  border: var(--mm-px) solid;
+  border-color: #ffffdb var(--mm-shade) var(--mm-shade) var(--mm-light);
+  box-shadow: 0 0 calc(5 * var(--mm-px)) var(--mm-glow);
+}
+
+.mm-tile[data-lit='true']::after {
+  content: '';
+  position: absolute;
+  inset: 21%;
+  background: #fffdec;
+  clip-path: polygon(40% 0,60% 0,60% 27%,73% 27%,73% 40%,100% 40%,100% 60%,73% 60%,73% 73%,60% 73%,60% 100%,40% 100%,40% 73%,27% 73%,27% 60%,0 60%,0 40%,27% 40%,27% 27%,40% 27%);
+}
+
+.mm-tile:enabled:active {transform: translateY(var(--mm-px))}
+.mm-player .mm-tile:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 0;
+  box-shadow: 0 0 0 4px #0c1031;
+  z-index: 1;
+}
+
+.mm-rule {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.6cqh;
+  font-size: min(3.1cqw, 6cqh);
+  white-space: nowrap;
+  color: #ffed8c;
+}
+.mm-rule svg {width: 68%; height: auto; filter: drop-shadow(0 2px #062236)}
+.mm-rule span {color: #fff9dd}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mm-player .mm-tile[data-lit='true']::after {animation: mm-flash 180ms ease-out}
+  @keyframes mm-flash {from {transform: scale(1.48)} to {transform: scale(1)}}
+}
+
+/* Give fingers a larger target on a narrow screen. */
+@container (max-aspect-ratio: 3/2) {
+  .mm-board {
+    grid-template-columns: min(34cqw, 55cqh) min(60cqw, 80cqh);
+    grid-template-rows: auto auto;
+    align-content: center;
+    column-gap: 3cqw;
+    font-size: min(5.2cqw, 8cqh);
+  }
+  .mm-pattern {align-self: end}
+  .mm-player {grid-area: 1 / 2 / 3}
+  .mm-pattern .mm-frame {
+    grid-template-columns: 12% 1fr;
+    grid-template-rows: 12% 1fr;
+    font-size: min(4.1cqw, 6.6cqh);
+    text-shadow: none;
+  }
+  .mm-player .mm-frame {font-size: min(4.1cqw, 5.9cqh)}
+  .mm-rule {
+    flex-direction: row;
+    justify-content: center;
+    gap: 2cqw;
+    font-size: min(4.8cqw, 6cqh);
+    align-self: start;
+    margin-top: 3cqh;
+  }
+  .mm-rule svg {width: 30%}
+}

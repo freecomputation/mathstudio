@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type {
   AttemptSubmission,
   CatalogResponse,
@@ -38,9 +38,11 @@ import { LessonScene, type AttemptUiState } from './components/LessonScene.tsx';
 import { MenuBar } from './components/MenuBar.tsx';
 import { StudioDialog, type ActiveDialogState } from './components/StudioDialog.tsx';
 import { TitleBar } from './components/TitleBar.tsx';
+import { useFair } from './fair/useFair.ts';
+import { FairScene, FairTools } from './fair/FairScene.tsx';
 import { Toolbar } from './components/Toolbar.tsx';
 
-type Scene = 'campus' | 'book' | 'cabinet' | 'lesson';
+type Scene = 'campus' | 'book' | 'cabinet' | 'lesson' | 'fair';
 
 function createAttemptId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -63,6 +65,7 @@ function emptyClientProgress(profileId: string): LearnerProgress {
 
 export function App() {
   const [profileId] = useState<string>(() => getOrCreateProfileId());
+  const fair = useFair(profileId);
   const [storageAvailable] = useState<boolean>(() => isStorageAvailable());
   const [muted, setMuted] = useState(() => {
     const state = sound()?.status();
@@ -226,18 +229,22 @@ export function App() {
     [profileId],
   );
 
-  useEffect(() => {
+  // Make the pending course load available before the very first Start click.
+  useLayoutEffect(() => {
     let active = true;
     const boot = Promise.all([fetchCatalog(), fetchProgress(profileId)])
       .then(([cat, prog]) => {
         if (!active) return null;
         setCatalog(cat);
-        if (!userNavigatedRef.current) {
+        // Opening the fair or book during startup must still load the bookmark.
+        if (saveSeqRef.current === 0) {
+          progressRef.current = prog;
           setProgress(prog);
           writeLocalSnapshot(prog);
-
+        }
+        if (!userNavigatedRef.current) {
           const hash = window.location.hash.slice(1);
-          if (hash === 'book' || hash === 'cabinet') {
+          if (hash === 'book' || hash === 'cabinet' || hash === 'fair') {
             setScene(hash);
           } else if (hash) {
             const match = cat.lessons.find(
@@ -280,7 +287,7 @@ export function App() {
     });
   }, [scene, activeLesson?.room, activeLessonIndex, lessons]);
 
-  const room = scene !== 'lesson' ? scene : (loadingLessonId
+  const room = scene === 'fair' ? 'arcade' : scene !== 'lesson' ? scene : (loadingLessonId
     ? lessons.find(l => l.lessonId === loadingLessonId)?.room : activeLesson?.room);
   useEffect(() => { if (room) setRoom(room); }, [room]);
   useEffect(() => {
@@ -303,13 +310,14 @@ export function App() {
     }
   }, [dialog]);
 
-  const navigateScene = useCallback((nextScene: 'campus' | 'book' | 'cabinet') => {
+  const navigateScene = useCallback((nextScene: Exclude<Scene,'lesson'>) => {
     userNavigatedRef.current = true;
     navigation.current++;
     variantBusy.current = false;
     setLoadingLessonId(null);
     cancelSpeech();
-    playCue(nextScene === 'campus' ? 'home' : nextScene);
+    if (nextScene === 'fair') fair.show('hub');
+    playCue(nextScene === 'campus' ? 'home' : nextScene === 'fair' ? 'start' : nextScene);
     setHintOpen(false);
     setScene(nextScene);
     stageRef.current?.focus({ preventScroll: true });
@@ -319,7 +327,9 @@ export function App() {
   const handleResume = useCallback(async () => {
     let currentLessons = lessons;
     if (currentLessons.length === 0 && initPromiseRef.current) {
+      const token = navigation.current;
       const cat = await initPromiseRef.current;
+      if (token !== navigation.current) return;
       if (cat) currentLessons = cat.lessons;
     }
     const activeId = progressRef.current.activeLessonId;
@@ -668,6 +678,7 @@ export function App() {
       saveQueueRef.current = reset.then(()=>{},()=>{});
       const fresh = await reset;
       if (token !== navigation.current) return;
+      fair.reset();
       clearLocalSnapshot();
       setProgress(fresh);
       writeLocalSnapshot(fresh);
@@ -708,6 +719,16 @@ export function App() {
       const tag = (event.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
+      if (scene === 'fair' && fair.screen !== 'hub') {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          fair.back();
+        } else if (fair.screen === 'play' && event.key.toLowerCase() === 'h') {
+          event.preventDefault();
+          fair.hint();
+        }
+        return;
+      }
       if (event.key === 'Escape' && scene !== 'campus') {
         event.preventDefault();
         navigateScene(scene === 'lesson' ? 'book' : 'campus');
@@ -750,6 +771,7 @@ export function App() {
     handleNextLesson,
     handlePreviousLesson,
     handleSelectChoice,
+    fair,
     menuOpen,
     loadingLessonId,
     navigateScene,
@@ -767,7 +789,8 @@ export function App() {
       : undefined;
     const room = pendingRoom ?? activeLesson?.room;
     let stageBg = `url(${imageWebUrl('campus')})`;
-    if (scene === 'book') stageBg = `url(${imageWebUrl('book')})`;
+    if (scene === 'fair') stageBg = `url(${imageWebUrl('arcade')})`;
+    else if (scene === 'book') stageBg = `url(${imageWebUrl('book')})`;
     else if (scene === 'cabinet') stageBg = `url(${imageWebUrl('cabinet')})`;
     else if (scene === 'lesson' && room) stageBg = `url(${imageWebUrl(room)})`;
 
@@ -862,12 +885,15 @@ export function App() {
 
           {scene === 'campus' ? (
             <CampusScene
+              onFair={() => navigateScene('fair')}
               hasResume={Boolean(progress.activeLessonId)}
               resumeTitle={lessons.find(l=>l.lessonId===progress.activeLessonId)?.title}
               storageAvailable={storageAvailable}
               onStartOrResume={() => void handleResume()}
             />
           ) : null}
+
+          {scene === 'fair' && <FairScene fair={fair} storageAvailable={storageAvailable} />}
 
           {scene === 'book' ? (
             <BookScene
@@ -926,7 +952,7 @@ export function App() {
           ) : null}
         </main>
 
-        <Toolbar
+        {scene === 'fair' ? <FairTools fair={fair} home={() => navigateScene('campus')} /> : <Toolbar
           scene={scene}
           completedCount={completedLessonsCount}
           totalLessons={lessons.length || 12}
@@ -944,7 +970,7 @@ export function App() {
           onHint={handleHint}
           onOpenCalculator={() => setDialog({ kind: 'calculator' })}
           onListen={handleListen}
-        />
+        />}
 
         <div id="live" role="status" aria-live="polite" className="sr">
           {liveText}
@@ -953,6 +979,7 @@ export function App() {
 
       <StudioDialog
         dialog={dialog}
+        fairStars={fair.stars}
         lessons={lessons}
         progress={progress}
         onClose={() => {playCue('close');setDialog(null)}}

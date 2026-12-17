@@ -1,0 +1,32 @@
+import { expect, test } from '@playwright/test';
+
+test('the fair restores a half-built pie and keeps lesson and puzzle credit separate', async ({page})=>{
+  await page.goto('/');
+  const start = page.locator('#entry [data-action="resume"]');
+  await start.click();
+  await page.locator('.folio [data-lesson-id]').first().click();
+  await expect(page.locator('.board h1')).toBeVisible();
+  await page.locator('header [data-action="home"]').click();
+  await expect(start).toHaveText('Continue');
+  const entrance = page.locator('#entry [data-action="fair"]');
+  await entrance.click();
+  await page.locator('[data-booth="1"]').click();
+  await page.locator('[data-level="0"]').click();
+  const quarter = page.locator('[data-pie-slice="4"]');
+  await quarter.click();
+  await page.reload();
+  await entrance.click();
+  await page.locator('[data-action="resume-puzzle"]').click();
+  await expect(page.locator('[data-puzzle="12"]')).toBeVisible();
+  await quarter.click();
+  await page.locator('#tools [data-action="check"]').click();
+  await expect(page.locator('.fair-response.win')).toContainText('Star earned!');
+  await page.locator('[data-menu="File"]').click();
+  await page.locator('.dropdown [data-action="reset"]').click();
+  await page.getByRole('button',{name:'Cancel'}).click();
+  await expect(page.locator('.fair-response.win')).toBeVisible();
+  await page.locator('header [data-action="home"]').click();
+  await expect(start).toHaveText('Continue');
+  await entrance.click();
+  await expect(page.locator('#tools .readout')).toHaveText('1 / 36 stars');
+});

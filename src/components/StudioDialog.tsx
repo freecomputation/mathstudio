@@ -24,6 +24,7 @@ export interface StudioDialogProps {
   dialog: ActiveDialogState;
   lessons: CatalogEntry[];
   progress: LearnerProgress;
+  fairStars: number;
   onClose: () => void;
   onOpenBook: () => void;
   onOpenCabinet: () => void;
@@ -50,6 +51,7 @@ export function StudioDialog({
   dialog,
   lessons,
   progress,
+  fairStars,
   onClose,
   onOpenBook,
   onOpenCabinet,
@@ -164,7 +166,7 @@ export function StudioDialog({
 
       <div id="contents">
         {dialog?.kind === 'mixer' && <Jukebox onChange={onMixChange} onClose={onClose} />}
-        {dialog?.kind === 'report' && <StudyCard lessons={lessons} progress={progress}
+        {dialog?.kind === 'report' && <StudyCard fairStars={fairStars} lessons={lessons} progress={progress}
           onSelect={id=>{onClose();onOpenLesson(id)}} />}
         {dialog?.kind === 'calculator' ? <div ref={calcMountRef} /> : null}
 
@@ -202,6 +204,10 @@ export function StudioDialog({
               Open Sound → Jukebox to hear the seven themes or adjust the mix. Tools → Report card tracks your extra practice.
             </p>
             <p>
+              Go to File → Puzzle Fair for three games. Use Hint for a clue and Check to earn a star.
+              Finish the Daily Triple to collect a ticket. Press Esc to step back.
+            </p>
+            <p>
               Complete both required lessons to earn each trophy. Open a trophy in the cabinet to
               review its lessons.
             </p>
@@ -229,7 +235,7 @@ export function StudioDialog({
             <p>Math Studio • Interactive Course</p>
             <p>Chalk &amp; Chimes · Seven original room themes and 31 sound effects.</p>
             <p>
-              Explore four classrooms and earn six trophies.{' '}
+              Explore four classrooms, earn six trophies and solve 36 puzzles at the fair.{' '}
               {'StudioOfflineAssets' in globalThis
                 ? 'This copy keeps its own progress in this browser when storage is available.'
                 : 'The local course service saves your place. Resume with the same browser and address.'}
@@ -311,7 +317,7 @@ export function StudioDialog({
 
         {dialog?.kind === 'reset' ? (
           <>
-            <p>Clear your saved lesson progress, checkmarks, and trophies for this learner?</p>
+            <p>Clear this learner’s lesson progress, trophies, and all Puzzle Fair moves, stars and tickets?</p>
             <div className="row">
               <button type="button" className="raised" data-action="dismiss" onClick={onClose}>
                 Cancel

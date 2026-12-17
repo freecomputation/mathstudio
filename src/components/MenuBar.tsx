@@ -13,11 +13,11 @@ export interface MenuEntry {
 }
 
 export interface MenuBarProps {
-  scene: 'campus' | 'book' | 'cabinet' | 'lesson';
+  scene: 'campus' | 'book' | 'cabinet' | 'lesson' | 'fair';
   inPracticeOrDiagram: boolean;
   muted: boolean;
   lessons: CatalogEntry[];
-  onNavigateScene: (scene: 'campus' | 'book' | 'cabinet') => void;
+  onNavigateScene: (scene: 'campus' | 'book' | 'cabinet' | 'fair') => void;
   onOpenLesson: (lessonId: string) => void;
   onResetConfirm: () => void;
   onOpenCalculator: () => void;
@@ -136,10 +136,12 @@ export function MenuBar({
         { key: 'home', icon: 'home', label: 'Title screen', onSelect: () => onNavigateScene('campus') },
         { key: 'book', icon: 'book', label: 'Lesson book', onSelect: () => onNavigateScene('book') },
         { key: 'cabinet', icon: 'trophy', label: 'Trophy case', onSelect: () => onNavigateScene('cabinet') },
+        { key: 'fair', icon: 'star', label: 'Puzzle Fair', onSelect: () => onNavigateScene('fair') },
         { key: 'reset', icon: 'retry', label: 'Reset progress', onSelect: onResetConfirm },
       ],
       Lessons: lessonEntries,
       Tools: [
+        { key: 'fair', icon: 'star', label: 'Puzzle Fair', onSelect: () => onNavigateScene('fair') },
         { key:'report', icon:'student', label:'Report card', onSelect:onReport },
         { key: 'calc', icon: 'calculator', label: 'Calculator', onSelect: onOpenCalculator },
         ...(scene === 'lesson'

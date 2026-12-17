@@ -1,0 +1,106 @@
+.pie-board {
+  display: grid;
+  grid-template: "plate tally" 28% "plate tray" 67% / 52% 45%;
+  gap: 3% 2%;
+  width: 100%;
+  height: 100%;
+  color: #fff9df;
+  font-family: Studio, monospace;
+  line-height: 1.03;
+}
+.pie-plate {
+  grid-area: plate;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 .7cqh #150d29a0);
+}
+.pie-tally {
+  grid-area: tally;
+  align-self: center;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  text-align: center;
+  font-size: max(15px, min(3.6cqw, 6.1cqh));
+  text-shadow: 1px 2px #071f28;
+}
+.pie-tally span:first-child {color: #ffe16e; border-right: 2px dotted #fff2c7a8}
+.pie-tally b {display: block; font-size: 1.55em; font-weight: 400}
+.pie-tally span:last-child {
+  grid-column: 1 / -1;
+  color: #adffcc;
+  font-size: .92em;
+  padding-top: .17em;
+}
+.pie-tray {
+  grid-area: tray;
+  display: grid;
+  gap: 3cqh;
+  grid-auto-rows: minmax(0, 1fr);
+  align-items: center;
+}
+.pie-tray .pie-slice {
+  display: grid;
+  grid-template-columns: 26% 37% 37%;
+  grid-template-rows: 100%;
+  align-items: center;
+  justify-items: center;
+  line-height: 1;
+  color: #451a18;
+  background: linear-gradient(#fffde9 0 45%, #ffebb4 45% 95%, #f3b850 95%);
+  height: 100%;
+  max-height: 24cqh;
+  padding: .75cqh;
+  font-size: min(6cqw, 10.5cqh);
+  border: max(2px, .9cqh) solid;
+  border-color: #fffcd9 #bd6729 #a84c1f #ffd670;
+  border-radius: 1.8cqh;
+  box-shadow: 0 0 0 2px #381126, 0 1.5cqh #220d24;
+}
+.pie-slice svg {width: 100%; height: 100%}
+.pie-slice small {color: #80230f; font-size: max(14px, .55em)}
+.pie-tray .pie-slice:disabled {
+  color: #473c39;
+  background: #cfc2a7;
+  border-color: #a0947e #e3dec1 #e3dec1 #a0947e;
+  box-shadow: 0 0 0 2px #382b34;
+}
+.pie-slice:disabled svg {opacity: .67}
+.pie-slice:disabled small {color: #4a3530}
+.pie-slice:enabled:hover {background: #ffe35f}
+.pie-slice:enabled:active {translate: 0 1cqh; box-shadow: 0 0 0 2px #381126}
+.pie-slice:focus-visible {outline: 3px solid #1934a8; outline-offset: -4px}
+@media (prefers-reduced-motion: no-preference) {
+  .pie-piece {animation: pie-serve .22s ease-out}
+  @keyframes pie-serve {
+    45% {transform: scale(1.045)}
+  }
+}
+@container (max-aspect-ratio: 3/2) {
+  .pie-board {
+    grid-template: "plate tally" 67% "tray tray" 28% / 59% 39%;
+  }
+  .pie-tally {
+    grid-template-columns: 1fr;
+    font-size: clamp(15px, 5.5cqw, 6.8cqh);
+  }
+  .pie-tally span:first-child {
+    border-right: none;
+    border-bottom: 2px dotted #fff2c7a8;
+    padding-bottom: .3em;
+    margin-bottom: .3em;
+  }
+  .pie-tray {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 2.5cqw;
+    padding: 0 1cqw;
+  }
+  .pie-tray .pie-slice {
+    grid-template-columns: 40% 60%;
+    grid-template-rows: 62% 38%;
+    max-height: 28cqh;
+    font-size: min(7cqw, 9.5cqh);
+    padding: .5cqw;
+  }
+  .pie-slice small {grid-column: 1 / -1; font-size: max(14px, .72em)}
+}

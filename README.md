@@ -2,7 +2,7 @@
 
 <img src="studio/preview/assets/wordmark.webp" width="310" alt="Math Studio">
 
-Explore a pixel-art school with 12 math lessons, 84 practice problems, seven original themes and six collectible trophies.
+Explore a pixel-art school with 12 lessons, 84 practice problems, 36 fair puzzles, seven original themes and six collectible trophies.
 
 ## Play on a Mac
 
@@ -20,7 +20,7 @@ Install [Node.js 24 or newer](https://nodejs.org/) with npm if needed. The first
 
 1. Download the [source ZIP](https://github.com/freecomputation/mathstudio/archive/refs/heads/main.zip) and unzip it, or use an existing checkout.
 2. In Finder, open the project folder containing `package.json`. Double-click **Play-Math-Studio.command**. Keep the launcher in that folder.
-3. Wait for Terminal to finish building. Safari opens **Math-Studio-Local.html** and shows the Math Studio title screen. Choose **Start** or **Continue**.
+3. Wait for Terminal to finish building. Safari opens **Math-Studio-Local.html** and shows the Math Studio title screen. Choose **Start** or **Continue** for lessons, or **Puzzle Fair** for games.
 4. Close Terminal. For future play, reopen the same HTML file in Safari. Press **⌘D** to bookmark it.
 
 If you prefer Terminal and have Git installed, run this once for a new copy.
@@ -79,6 +79,22 @@ For a production server, stop the dev server, run `npm run build && npm start` a
 ## Your first lesson
 
 Choose **Lessons → Fun with Fractions**. Split the bar into fifths and mark any two pieces. Check your bar and try a new question. Choose **Try another problem** in review for more practice. **Tools → Report card** shows your solved problems. Open **Trophies** to see which pairs of lessons earn each prize.
+
+## Play the Puzzle Fair
+
+Select **Puzzle Fair** on the title screen or choose **File → Puzzle Fair** during a lesson. Choose a booth and any numbered puzzle. There’s no time limit.
+
+| Game | How to play |
+| --- | --- |
+| Target Toss | Pick a number, then a sign and another number. Each operation changes your running score. Use every tile once and hit the target with whole numbers. |
+| Pie Shop | Choose slices to match the order. Watch the stock and the amount on your plate. Later orders ask for a precise slice count or a mix of flavors. |
+| Mirror Magic | Tap squares on the right to reflect or rotate the lights on the left. You can also move with the arrow keys and press Space to switch a light. |
+
+Press **Check** to see how you did. **Undo** reverses a move and **Clear** starts that puzzle over. **Hint** or **H** gives a clue based on your moves. **Esc** steps back. A pencil marks unfinished puzzles. **Resume** picks up a saved board.
+
+Each puzzle earns one star the first time you solve it. Collect all 12 stars in a booth to earn its ribbon. **Daily Triple** offers one puzzle from each booth. Solve all three that day to earn a ticket, even when you already have their stars. See your tickets in **Ribbons** and your total stars in **Tools → Report card**.
+
+**Saves** stay with the learner in the current browser and address, including when you use a local server. The fair keeps its own move history, separate from your lesson bookmark. Keep reopening the same file for offline play. Confirming **File → Reset progress** clears both lesson and fair progress for the current learner.
 
 ## Development
 
