@@ -41,7 +41,7 @@ Keep the seven room MP3s and effects bank under [studio/preview/audio](studio/pr
 
 ### Glove cursor
 
-The [approved glove](studio/reference/Approved-Glove.png) is the master for each pose. Keep the original PNG unchanged. Run `node studio/tools/render_glove.cjs` to regenerate the [64 px and Retina 128 px native frames](studio/ui/cursors/). Each uses the same fingertip at (5, 5) in [glove.css](studio/preview/glove.css). The app and art previews share [glove.js](studio/preview/glove.js). Only primary mouse presses trigger the tap. Check short clicks, held presses, lost focus, dialogs, reduced motion, mute and effects at zero in the offline build.
+The [approved glove](studio/reference/Approved-Glove.png) is the master for each pose. Keep the original PNG unchanged. Run `node studio/tools/render_glove.cjs` to regenerate the [64 px and Retina 128 px frames](studio/ui/cursors/). Each uses the same fingertip at (5, 5) in [glove.css](studio/preview/glove.css). The app and art previews share [glove.js](studio/preview/glove.js). Preload the four images before hiding the native cursor. Keep one click-through glove above the active game or modal dialog. Never switch the native cursor URL on hover or press. Only primary mouse presses trigger the tap. Check short clicks, held presses, lost focus, dialogs, reduced motion, mute and effects at zero in the offline build.
 
 ## Verification before handoff
 
