@@ -39,6 +39,10 @@ Keep music and effects enabled by default. Try the title theme on load and retry
 
 Keep the seven room MP3s and effects bank under [studio/preview/audio](studio/preview/audio/). When editing the score or instruments, follow the [audio guide](studio/docs/AUDIO.md) to render the bank and test it. Preserve the import order in the entry point. Check the browser build, the Node server’s MP3 response and the standalone file after asset changes. Retain the [Caveat license](studio/ui/type/chalk/OFL.txt).
 
+### Glove cursor
+
+Keep the four 44 × 44 native cursor frames in [studio/ui/cursors](studio/ui/cursors/). Run `node studio/tools/render_glove.cjs` to regenerate them. Each uses the same fingertip at (4, 4) in [glove.css](studio/preview/glove.css). The app and art previews share [glove.js](studio/preview/glove.js). Only primary mouse presses trigger the tap. Check short clicks, held presses, lost focus, dialogs, reduced motion, mute and effects at zero in the offline build.
+
 ## Verification before handoff
 
 Run these from the project root with the installed dependencies and a Node version that can run the project’s TypeScript directly.

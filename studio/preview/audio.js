@@ -174,22 +174,50 @@
     ease(channel.fade,0,.007);channel.source.stop(ctx.currentTime+.04);
     live.delete(channel);
   }
+  // A fingertip compresses, then settles into a softer thump. Render this
+  // short mono sample locally so the first press needn't wait for an MP3.
+  function gloveBuffer(){
+    const rate=32000,b=ctx.createBuffer(1,Math.round(.072*rate),rate);
+    const data=b.getChannelData(0),random=root.StudioScore.random(58);
+    let fast=0,slow=0;
+    for(let i=0;i<data.length;i++){
+      const t=i/rate;
+      fast+=.47*(random()*2-1-fast);
+      slow+=.09*(fast-slow);
+      const phase=2*Math.PI*(235*t+1.14*(1-Math.exp(-225*t)));
+      const body=.228*Math.sin(phase)*Math.exp(-78*t);
+      const contact=.105*Math.sin(2*Math.PI*1093*t)*Math.exp(-174*t);
+      const cloth=(fast-slow)*(.34*Math.exp(-210*t)+.062*Math.exp(-55*t));
+      data[i]=(body+contact+cloth)*Math.min(1,t*2000,(data.length-i-1)/128);
+    }
+    return b;
+  }
+  let lastGlove=-Infinity,gloveStep=0;
+  function gloveTap(){
+    if(prefs.muted||!prefs.effects||paused||document.hidden||failed)return;
+    enable(true);
+    cue('glove');
+  }
   function cue(name,variant=0){
     if(failed||locked||paused||document.hidden||prefs.muted||!prefs.effects||!ctx)return;
-    if(!Object.hasOwn(root.StudioEffects.cues,name))return;
+    const glove=name==='glove';
+    if(!glove&&!Object.hasOwn(root.StudioEffects.cues,name))return;
+    // A plain button click after pointerdown already has its own impact.
+    if(name==='tap'&&performance.now()-lastGlove<200)return;
     try{
-      const id=scene+':'+name+':'+variant;
+      const id=glove?'glove':scene+':'+name+':'+variant;
       const minor=['workshop','observatory'].includes(scene)&&files?.minor?.[name];
-      const slice=samples&&(minor||files.cues[name]);
+      const slice=!glove&&samples&&(minor||files.cues[name]);
       if(!slice&&!bank.has(id)){
         if(bank.size>=24)bank.delete(bank.keys().next().value);
-        bank.set(id,buffer(root.StudioEffects.effect(name,scene,variant)));
+        bank.set(id,glove?gloveBuffer():buffer(root.StudioEffects.effect(name,scene,variant)));
       }
       const isResponse=['correct','retry','trophy','finish','hint'].includes(name);
       for(const v of live)if(v.id===id||(isResponse&&v.isResponse))cut(v);
-      if(live.size>=5)cut(live.values().next().value);
+      if(!glove&&live.size>=5)cut(live.values().next().value);
       const source=ctx.createBufferSource(),fade=ctx.createGain();
       source.buffer=slice?samples:bank.get(id);
+      if(glove)source.playbackRate.value=[1,1.035,.984,1.018][gloveStep++%4];
       if(slice){
         const shifts={campus:5,book:0,classroom:0,workshop:4,arcade:-2,observatory:-1,cabinet:3};
         // Short foley remains unpitched. Transpose answer phrases with the room.
@@ -212,6 +240,7 @@
         source.stop(now+slice.count/files.rate/source.playbackRate.value);
       }
       else source.start();
+      if(glove)lastGlove=performance.now();
     }catch(err){console.warn('Cue unavailable',name,err)}
   }
   function set(values){
@@ -247,6 +276,6 @@
   document.addEventListener('click',unlock,true);
   document.addEventListener('pointerup',unlock,true);
   document.addEventListener('keydown',e=>{if(!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.repeat)unlock()},true);
-  root.MathStudioAudio=Object.freeze({room,cue,set,status,speaking});
+  root.MathStudioAudio=Object.freeze({room,cue,gloveTap,set,status,speaking});
   enable();
 })(globalThis);

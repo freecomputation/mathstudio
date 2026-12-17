@@ -10,7 +10,9 @@ const source = readFileSync('studio/preview/audio.js', 'utf8');
 function player(options: { blocked?: boolean; muted?: boolean; hidden?: boolean } = {}) {
   let allowed = !options.blocked;
   let contexts = 0;
+  let now = 0;
   const started: string[] = [];
+  const presses: { waveform: Float32Array; rate: number; stopped: boolean }[] = [];
   const doc = Object.assign(new EventTarget(), {
     hidden: !!options.hidden,
     getElementById: () => ({}),
@@ -21,10 +23,26 @@ function player(options: { blocked?: boolean; muted?: boolean; hidden?: boolean 
     currentTime = 0;
     constructor() { super(); contexts++; }
     createGain() { return { connect, gain: { value: 1, setTargetAtTime() {} } }; }
-    createBuffer() { return { duration: 1, getChannelData: () => new Float32Array(1) }; }
-    createBufferSource() {
-      return { connect, loop: false, stop() {}, start() { started.push(this.loop ? 'music' : 'effect'); } };
+    createBuffer(channels: number, length: number) {
+      const data = Array.from({length: channels}, () => new Float32Array(length));
+      return { duration: 1, channels, getChannelData: (index: number) => data[index] };
     }
+    createBufferSource() {
+      let press: typeof presses[number] | undefined;
+      return {
+        connect, loop: false, playbackRate: { value: 1 },
+        buffer: null as ReturnType<Context['createBuffer']> | null,
+        stop() { if (press) press.stopped = true; },
+        start() {
+          started.push(this.loop ? 'music' : 'effect');
+          if (this.buffer?.channels === 1) {
+            press = { waveform: this.buffer.getChannelData(0), rate: this.playbackRate.value, stopped: false };
+            presses.push(press);
+          }
+        },
+      };
+    }
+    async suspend() { this.state = 'suspended'; }
     resume() {
       if (!allowed) return new Promise<void>(() => {});
       this.state = 'running';
@@ -39,21 +57,24 @@ function player(options: { blocked?: boolean; muted?: boolean; hidden?: boolean 
       getItem: (key: string) => options.muted && key.endsWith(':mix') ? '{"muted":true}' : null,
       setItem() {},
     },
-    StudioScore: {tracks: {campus: {title: 'Campus'}}},
-    StudioEffects: {cues: {start: true}, effect: () => sample},
+    StudioScore: {tracks: {campus: {title: 'Campus'}}, random: () => () => 0.5},
+    StudioEffects: {cues: {start: true, tap: true, menu: true, correct: true}, effect: () => sample},
     StudioInstruments: {render: function* () { return sample; }},
-    performance, setTimeout: (fn: () => void) => fn(), clearTimeout, console,
+    performance: {now: () => now}, setTimeout: (fn: () => void) => fn(), clearTimeout, console,
   };
   runInNewContext(source, sandbox);
   const audio = (sandbox as typeof sandbox & {MathStudioAudio: {
     status(): { muted: boolean; music: number; effects: number };
-    set(values: {muted: boolean}): void;
+    set(values: {muted?: boolean; music?: number; effects?: number}): void;
     cue(name: string): void;
+    gloveTap(): void;
   }}).MathStudioAudio;
   return {
-    audio, started, contexts: () => contexts,
+    audio, started, presses, contexts: () => contexts,
+    advance(ms: number) { now += ms; },
     interact(type: string) { allowed = true; doc.dispatchEvent(new Event(type)); },
     show() { doc.hidden = false; doc.dispatchEvent(new Event('visibilitychange')); },
+    hide() { doc.hidden = true; doc.dispatchEvent(new Event('visibilitychange')); },
   };
 }
 
@@ -90,4 +111,54 @@ test('a background launch waits for the tab to become visible', () => {
   expect(p.contexts()).toBe(0);
   p.show();
   expect(p.started).toEqual(['music']);
+});
+
+test('a glove press unlocks audio and suppresses only the duplicate plain click', () => {
+  const p = player({blocked: true});
+  p.interact('pointerdown');
+  p.audio.gloveTap();
+  p.interact('pointerup');
+  p.interact('click');
+  p.audio.cue('tap');
+  expect(p.started).toEqual(['music', 'effect']);
+  p.audio.cue('menu');
+  p.audio.cue('correct');
+  p.advance(250);
+  p.audio.cue('tap');
+  expect(p.started).toEqual(['music', 'effect', 'effect', 'effect', 'effect']);
+  expect(p.contexts()).toBe(1);
+});
+
+test('glove taps reuse a short soft sample with pitch variation and no overlapping tails', () => {
+  const p = player();
+  p.audio.gloveTap();
+  p.audio.gloveTap();
+  const [a, b] = p.presses;
+  expect(a.waveform).toBe(b.waveform);
+  expect(a.waveform).toHaveLength(2304);
+  expect(a.waveform[0]).toBe(0);
+  expect(Math.abs(a.waveform.at(-1)!)).toBe(0);
+  const peak = Math.max(...a.waveform.map(Math.abs));
+  expect(peak).toBeGreaterThan(0.15);
+  expect(peak).toBeLessThan(0.5);
+  expect(a.rate).not.toBe(b.rate);
+  expect(a.stopped).toBe(true);
+  expect(b.stopped).toBe(false);
+});
+
+test('glove taps follow effects, mute and tab visibility independently of music', () => {
+  const p = player();
+  p.audio.set({effects: 0});
+  p.audio.gloveTap();
+  p.audio.set({effects: 60, muted: true});
+  p.audio.gloveTap();
+  p.audio.set({music: 0, muted: false});
+  p.hide();
+  p.audio.gloveTap();
+  expect(p.presses).toHaveLength(0);
+  p.show();
+  p.audio.gloveTap();
+  expect(p.presses).toHaveLength(1);
+  p.audio.set({muted: true});
+  expect(p.presses[0].stopped).toBe(true);
 });

@@ -27,6 +27,7 @@ declare global {
       status: () => AudioStatus;
       room: (room: SoundRoom) => void;
       cue: (action: Cue, variant?: number) => void;
+      gloveTap: () => void;
       speaking: (enabled: boolean) => void;
     };
     StudioScore?: { tracks: Record<SoundRoom, {title: string; bpm: number; beats: number}> };

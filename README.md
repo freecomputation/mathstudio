@@ -46,6 +46,10 @@ Music starts at **36%** and effects at **60%** by default. The title theme plays
 
 Open **Sound → Jukebox** to preview themes or change the levels. Choose **Test** to hear an effect. If you see **Unmute** or **Restore**, select it to bring the sound back. Math Studio remembers your mix and mute setting.
 
+### Glove cursor
+
+Click with the left mouse button to tap the white glove. The finger bends while you hold the button and springs back when you let go. The tip stays on the same pixel. Adjust the tap with **Sound → Jukebox → Effects**. The system’s Reduce Motion setting keeps the glove still. Touch and keyboard controls work as before.
+
 ## Quick fixes
 
 | What you see | What to do |

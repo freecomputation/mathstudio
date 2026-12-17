@@ -1,8 +1,12 @@
 # Chalk & Chimes
 
-Math Studio has seven original stereo themes and 31 sound cues. The score uses a small ensemble of tuned wood, glass, keys, plucked strings, winds, bass and brushed percussion. The same instruments play short answers to the learner’s actions.
+Math Studio has seven original stereo themes and 31 banked sound cues, plus a synthesized glove tap. The score uses a small ensemble of tuned wood, glass, keys, plucked strings, winds, bass and brushed percussion. The same instruments play short answers to the learner’s actions.
 
 In the React game choose **Sound → Jukebox**. In the art preview choose **Sound → Sound mixer**. Music and effects have separate sliders. Set either to zero for silence on that channel. **Mute** retains the levels. **Test** plays a sample effect. If you turn both channels down to zero, **Restore** returns to 36% music and 60% effects. **Listen** is independent and always requires a deliberate request.
+
+## Mouse tap
+
+The [glove controller](../preview/glove.js) calls `MathStudioAudio.gloveTap()` once per primary mouse press. The player generates a 72 ms tap with a low, falling thump and a soft cloth sound. Four small pitch changes vary repeated taps. It uses the effects channel, respects mute and suppresses a duplicate plain click within 200 ms. The lesson, navigation and reward cues keep their usual timing. This sound needs no additional download.
 
 ## Room score
 

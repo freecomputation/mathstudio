@@ -1,0 +1,12 @@
+/* The hotspot is the same fingertip pixel in every drawing. */
+:root[data-glove="idle"]    { --glove: url('../ui/cursors/glove-idle.png') 4 4; }
+:root[data-glove="press"]   { --glove: url('../ui/cursors/glove-press.png') 4 4; }
+:root[data-glove="down"]    { --glove: url('../ui/cursors/glove-down.png') 4 4; }
+:root[data-glove="rebound"] { --glove: url('../ui/cursors/glove-rebound.png') 4 4; }
+:root[data-glove], :root[data-glove] body, :root[data-glove] dialog,
+:root[data-glove] dialog::backdrop, :root[data-glove] .figure {
+  cursor: var(--glove), auto !important;
+}
+:root[data-glove] :is(button, a, select, label, input[type=range]) {
+  cursor: var(--glove), pointer !important;
+}

@@ -7,14 +7,15 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 PREVIEW = ROOT / 'preview'
-TYPES = {'.webp':'image/webp', '.ttf':'font/ttf', '.svg':'image/svg+xml'}
+TYPES = {'.png':'image/png', '.webp':'image/webp', '.ttf':'font/ttf', '.svg':'image/svg+xml'}
 
 def data(path):
     return f'data:{TYPES[path.suffix]};base64,' + base64.b64encode(path.read_bytes()).decode('ascii')
 
 def build():
     html = (PREVIEW/'index.html').read_text()
-    css = (PREVIEW/'studio.css').read_text()
+    css = (PREVIEW/'studio.css').read_text() + '\n' + (PREVIEW/'glove.css').read_text()
+    html = html.replace('<link rel="stylesheet" href="glove.css">','')
     icons = {f.stem:data(f) for f in sorted((ROOT/'ui/icons').glob('*.svg'))}
     css = re.sub(r'''url\(['"]?([^'")]+)['"]?\)''', lambda m:'url("'+data(PREVIEW/m[1])+'")', css)
     html = html.replace('<link rel="stylesheet" href="studio.css">','<style>'+css+'</style>')
